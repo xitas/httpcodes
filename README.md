@@ -35,11 +35,11 @@ The page sends nothing anywhere, and its security policy blocks scripts from mak
 
 ## Development
 
-No build step: open `index.html`, or serve the folder with `npm run serve` (http://127.0.0.1:8717/httpcodes/). The only dev dependency, Playwright, is for the browser tests and screenshots. The tools need Node.js 22 or later.
+No build step: open `index.html`, or serve the folder with `npm run serve` (http://127.0.0.1:8717/httpcodes/). The only dev dependencies are Playwright, for the browser tests and screenshots, and axe-core, for the accessibility tests. The tools need Node.js 22 or later.
 
 ```bash
 npm ci
-npx playwright install chromium firefox
+npx playwright install chromium firefox webkit
 ```
 
 **After changing any file that the page loads, run `node tools/sw-version.js`.** It gives the offline copy a new version, and `npm test` fails until you do. The local server is saved for offline use too, so press **Reload** on the page to see your change.
@@ -51,6 +51,8 @@ npx playwright install chromium firefox
 | `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones, offline use and installing, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
+| `npm run test:browser:webkit` | The main paths in WebKit, Safari's engine: a code, search, questions, a comparison, favorites and an iPhone screen |
+| `npm run test:a11y` | Accessibility rules with axe on every kind of screen, in both themes, on a computer and a phone; 200% zoom and reduced motion |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
 | `npm run screenshots` | Screenshots of the main screens in both themes, into `screenshots/` (not committed) |
 | `npm run perf` | Measures the first load, the time until the page is usable at a first and a repeat visit, and the search |
@@ -85,7 +87,7 @@ In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` in front of `docker`, so that i
 
 ### Continuous integration
 
-[`.github/workflows/test.yml`](.github/workflows/test.yml) runs on every pull request and on master: the unit and slow tests in one job, and the browser tests in one job each for Chromium and Firefox. No job downloads a browser. `npm test` checks that the workflow's image matches the installed Playwright version.
+[`.github/workflows/test.yml`](.github/workflows/test.yml) runs on every pull request and on master: the unit and slow tests in one job, and the browser tests in one job each for Chromium, Firefox and WebKit. The Chromium job runs the accessibility tests too. No job downloads a browser. `npm test` checks that the workflow's image matches the installed Playwright version.
 
 ## License
 

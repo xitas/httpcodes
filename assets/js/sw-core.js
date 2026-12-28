@@ -4,9 +4,9 @@
 // page here, so it is tested in Node.
 const SwCore = (() => {
   // Written by tools/sw-version.js: do not edit by hand.
-  const VERSION = '2fcbf3542146';
+  const VERSION = '9eafb94a5502';
   const FILES = {
-    'assets/css/style.css': 'sha256-qo4CqbODiKH/c+BJNBajB6XDkeUjXXKc1/0VnudeYoE=',
+    'assets/css/style.css': 'sha256-N/MqfHov9RImOVcAYU4Z83dYJFUOCRLMH1yKNOVADpQ=',
     'assets/css/tokens.css': 'sha256-IGgw618o+GJhNOyY781hl/U2OSawO5ZwVcA86PkJ5Rk=',
     'assets/icons/apple-touch-icon.png': 'sha256-6dB0leRWKsihzTutzfs4uZtoPul4fd6O6ridc9l4EoQ=',
     'assets/icons/favicon-32.png': 'sha256-YmoZZA77xFOKPsOIsGsR/+7SptKamgrwRAAIkH3X9O4=',
@@ -39,7 +39,7 @@ const SwCore = (() => {
     'assets/js/settings.js': 'sha256-SYzzemsgdUQELONL/Ll9pGP1EK3Rd24z0v9exqOs94o=',
     'assets/js/start-page.js': 'sha256-CrPiT9fUzZo1UJURm03cGXx8LQlMHvO0nk+TtV99lm8=',
     'assets/js/theme.js': 'sha256-QaALidqZTWvoFISwJpEq9vk8wzP2nHx6GwPcgMSoZ8Y=',
-    'index.html': 'sha256-Vsv5hfVvIejrzya/JZ6ceTaBQgBvbKYgiOAeMc1A7KE=',
+    'index.html': 'sha256-R3CZCfFY2619n8jVUx5QvANOartA5iS0PlLkL6wodEo=',
     'manifest.webmanifest': 'sha256-4pDaTGL94Ur3J/G4JpEst67BLCqJwQhJnpih1cIYoMU=',
   };
   // End of what tools/sw-version.js writes.
