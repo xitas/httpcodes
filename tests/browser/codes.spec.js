@@ -262,6 +262,42 @@ test('on wide screens, results stay next to the code that was opened from them',
   await expect(title).toBeHidden();
 });
 
+test('Escape closes the open menu first, and only then clears the search', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const { search, title, results, button } = parts(page);
+  const menu = page.locator('#more-menu');
+  await page.goto('./');
+  await search.fill('timeout');
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('504 Gateway Timeout');
+  const count = await results.count();
+
+  // Wherever the focus is while the menu is open.
+  const places = {
+    'on its button': async () => {},
+    'on a theme': () => menu.getByRole('button', { name: 'Dark' }).focus(),
+    'on nothing, after a click on its text': () => menu.getByText('Theme', { exact: true }).click(),
+    'on the code': () => title.focus(),
+    'in the search': () => page.keyboard.press('/'),
+  };
+  for (const [name, move] of Object.entries(places)) {
+    await test.step(name, async () => {
+      await button('More actions').click();
+      await move();
+      await expect(menu).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+      await expect(search).toHaveValue('timeout');
+      await expect(results).toHaveCount(count);
+    });
+  }
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveValue('');
+  await expect(results).toHaveCount(0);
+  await expect(title).toHaveText('504 Gateway Timeout');
+});
+
 test('the filter shows one category and lets go for a code outside it', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   const { title, row } = parts(page);

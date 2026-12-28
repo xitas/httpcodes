@@ -52,17 +52,25 @@ const App = (() => {
   }
   $('more').addEventListener('click', () => {
     openMenu($('more-menu').hidden);
-    $('more').focus(); // Safari doesn't focus a clicked button, and Escape needs it.
+    $('more').focus(); // Safari doesn't focus a clicked button.
   });
   document.addEventListener('pointerdown', (event) => {
     if (!$('more-holder').contains(event.target)) openMenu(false);
   });
-  $('more-holder').addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || $('more-menu').hidden) return;
-    event.stopPropagation();
-    openMenu(false);
-    $('more').focus();
-  });
+  // Escape closes only the menu, wherever the focus is. This listener runs before
+  // all others, because the search is cleared by Escape too.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || event.isComposing || $('more-menu').hidden) return;
+      event.preventDefault(); // Some browsers empty a search field on Escape.
+      event.stopPropagation();
+      const wasInMenu = event.target === document.body || $('more-holder').contains(event.target);
+      openMenu(false);
+      if (wasInMenu) $('more').focus();
+    },
+    true,
+  );
 
   // ===== Moving between pages =====
   // Each entry of the browser's history has an id. What it looked like when the
