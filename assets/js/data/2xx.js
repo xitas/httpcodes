@@ -183,7 +183,7 @@ Short version, made by the proxy.`,
     kind: 'official',
     common: true,
     aka: [],
-    words: ['empty response', 'nothing to return', 'deleted', 'delete success', 'no body', 'saved'],
+    words: ['empty response', 'nothing to return', 'delete success', 'no body', 'saved'],
     source: { document: 'RFC 9110', section: '15.3.5', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5' },
     short: 'The request worked, and there is no body to send back.',
     explanation: [

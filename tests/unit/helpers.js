@@ -7,6 +7,13 @@ const ROOT = path.join(__dirname, '..', '..');
 
 // The file in assets/js that defines each global.
 const FILES = {
+  Codes1xx: 'data/1xx.js',
+  Codes2xx: 'data/2xx.js',
+  Codes3xx: 'data/3xx.js',
+  Codes4xx: 'data/4xx.js',
+  Codes5xx: 'data/5xx.js',
+  CodesUnofficial: 'data/unofficial.js',
+  Codes: 'codes.js',
   Settings: 'settings.js',
   Theme: 'theme.js',
 };
@@ -20,6 +27,8 @@ function loadScripts(names, { window = {}, document = {} } = {}) {
   return new Function('window', 'document', `${source}\nreturn { ${names.join(', ')} };`)(window, document);
 }
 
+const loadCodes = () => loadScripts(['Codes1xx', 'Codes2xx', 'Codes3xx', 'Codes4xx', 'Codes5xx', 'CodesUnofficial', 'Codes']).Codes;
+
 function fakeStorage(initial = {}) {
   const items = new Map(Object.entries(initial));
   return {
@@ -30,4 +39,4 @@ function fakeStorage(initial = {}) {
   };
 }
 
-module.exports = { ROOT, loadScripts, fakeStorage };
+module.exports = { ROOT, loadScripts, loadCodes, fakeStorage };

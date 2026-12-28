@@ -1,6 +1,6 @@
 # httpcodes
 
-A reference for HTTP status codes that runs entirely in your browser. It is at an early stage: the page is set up, and the features below are planned.
+A reference for HTTP status codes that runs entirely in your browser. It is at an early stage: the content and the search are written, and the page that shows them is planned.
 
 ## Planned features
 
@@ -27,7 +27,7 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the local server, the CI workflow, the copy of the official list of codes and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the local server, the CI workflow, the content of every code, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
 | `npm run test:browser` | Page tests in Chromium and Firefox, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |

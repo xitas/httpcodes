@@ -43,7 +43,7 @@ Content-Length: 150
     kind: 'official',
     common: true,
     aka: [],
-    words: ['redirect', 'permanent redirect', 'new address', 'http to https', 'url changed', 'domain moved'],
+    words: ['page moved', 'redirect', 'permanent redirect', 'new address', 'http to https', 'url changed', 'domain moved'],
     source: { document: 'RFC 9110', section: '15.4.2', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2' },
     short: 'This address has moved for good. Use the new one from now on.',
     explanation: [

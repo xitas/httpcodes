@@ -51,7 +51,7 @@ Content-Length: 110
     kind: 'official',
     common: true,
     aka: [],
-    words: ['not logged in', 'login required', 'wrong password', 'invalid token', 'token expired', 'not authenticated', 'missing api key'],
+    words: ['not logged in', 'login required', 'please log in', 'session expired', 'wrong password', 'invalid token', 'token expired', 'not authenticated', 'missing api key'],
     source: { document: 'RFC 9110', section: '15.5.2', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2' },
     short: 'The server does not know who you are. Sign in, or send valid credentials.',
     explanation: [
@@ -426,7 +426,7 @@ Content-Length: 98
     kind: 'official',
     common: true,
     aka: [],
-    words: ['removed for good', 'deleted forever', 'no longer available', 'old api version', 'link expired'],
+    words: ['removed for good', 'deleted', 'deleted forever', 'no longer available', 'old api version', 'link expired'],
     source: { document: 'RFC 9110', section: '15.5.11', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.11' },
     short: 'It was here once, but it was removed for good.',
     explanation: [
