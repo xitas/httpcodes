@@ -134,7 +134,7 @@ Content-Length: 26
       'The client sees a broken connection. curl, for example, reports “Empty reply from server”.',
     ],
     useWhen: ['You run nginx and want to drop unwanted requests without an answer.'],
-    avoidWhen: ['Real users could be concerned. They would get no hint about what is wrong. Use 403.'],
+    avoidWhen: ['Real users could be affected. They would get no hint about what is wrong. Use 403.'],
     causes: ['A rule in the settings of nginx matches the request.', 'The request goes to the IP address or to an unknown host name.'],
     tips: {
       client: ['Use the right host name instead of the IP address, and send a normal User-Agent.'],

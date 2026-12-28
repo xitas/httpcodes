@@ -4,7 +4,7 @@
 // page here, so it is tested in Node.
 const SwCore = (() => {
   // Written by tools/sw-version.js: do not edit by hand.
-  const VERSION = '000a8e68d523';
+  const VERSION = '9729b73f3ff0';
   const FILES = {
     'assets/css/style.css': 'sha256-N/MqfHov9RImOVcAYU4Z83dYJFUOCRLMH1yKNOVADpQ=',
     'assets/css/tokens.css': 'sha256-IGgw618o+GJhNOyY781hl/U2OSawO5ZwVcA86PkJ5Rk=',
@@ -23,11 +23,11 @@ const SwCore = (() => {
     'assets/js/compare-page.js': 'sha256-E7xd7p7XDxJIzGlDlp7odc3Q6bEMpuSFe09LpasGMJ8=',
     'assets/js/compare.js': 'sha256-/JbQ9UNTQcsDDG6IBQR5F7852uccMbF/nVqZ593FA1c=',
     'assets/js/data/1xx.js': 'sha256-4alnIKCF8sDXMimX4nnuYnvRNNoXwQVoNL9QCMQTeYU=',
-    'assets/js/data/2xx.js': 'sha256-784qtGcRMziiZ5iDL0K6RySsNMjbL3YdFX3Gbrd8YlY=',
-    'assets/js/data/3xx.js': 'sha256-4YEdkP1gIOnHZn4O6DtFgKPNcWhDwMMhXUTiEYZbarQ=',
-    'assets/js/data/4xx.js': 'sha256-NmGvSSxL3ofDbh5Xpo3xqfCRJRRUNAq+h0d6XpqAowk=',
-    'assets/js/data/5xx.js': 'sha256-33OM3JGL6w/9zSD2CKJCFUiIdUXb6kaGWZ2zT3TU/ZM=',
-    'assets/js/data/unofficial.js': 'sha256-VOFpccvZK1RVY+IozbU8C5+EyVj4nCA5N/onUxB15Js=',
+    'assets/js/data/2xx.js': 'sha256-7DUU9f64xOwE1ch3BfNU3vStuEOZAb8Psfk4S10wsu0=',
+    'assets/js/data/3xx.js': 'sha256-s5beRAivKAXphhJJgi2Bel8fLQoldeZgU4hfuXzU3jY=',
+    'assets/js/data/4xx.js': 'sha256-/uyKYJ41b6qmTVspjYmPvQS42BH5mkd1D29v5TrZSAY=',
+    'assets/js/data/5xx.js': 'sha256-2DC19CSuDs5fuauV1lUZIBxFpa8Zv+UM0C3+5AVniG8=',
+    'assets/js/data/unofficial.js': 'sha256-jikFByRbckY/+raaUUQuziVMP2Ag4iTJ9ZkEVshS8WI=',
     'assets/js/dom.js': 'sha256-2WVeh7uVioqhMDYqJutXbZh11tK4RhE6vSKQjnpCAVY=',
     'assets/js/entry.js': 'sha256-vZzgK3PkemIjh4ZYGtMfK7jhgdIZ1qGwtN3Z+gTLRsE=',
     'assets/js/favorites.js': 'sha256-zRM1dbawEfHF/mfj2jkalLyJWZMUOmiiIRHOoFf2jPo=',
