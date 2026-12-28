@@ -164,9 +164,12 @@ function checkContent({ start, headers, body }) {
 }
 
 test('requests are valid HTTP', () => {
-  each(examples, ({ request }) => {
+  each(examples, ({ code, request }) => {
     if (request.version === '1.1') assert.ok(request.headers.has('host'), 'no Host (7.2)');
-    checkContent(request);
+    if (code === 400) assert.throws(() => checkContent(request), SyntaxError); // Its JSON is the mistake.
+    // 10.1.1: refused while the client waited, so the body was never sent.
+    else if (request.headers.get('expect') === '100-continue' && code >= 400) assert.equal(request.body, '');
+    else checkContent(request);
     if (['GET', 'HEAD', 'DELETE'].includes(request.method)) assert.equal(request.body, '');
   });
 });
