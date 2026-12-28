@@ -136,7 +136,7 @@ Content-Length: 120
     short: 'The server understood the request but refuses it. You are not allowed to do this.',
     explanation: [
       'Signing in again with the same account does not help. The account lacks a right, or the server blocks the request for another reason: the country, the IP address or a security rule.',
-      'A 403 tells the client that something is there. Services with private content therefore often answer 404 instead, so that strangers learn nothing. The standard allows this.',
+      'A 403 often tells the client that something is there. Services with private content therefore often answer 404 instead, so that strangers learn nothing. The standard allows this.',
       'The answer often does not come from the application. Firewalls and web servers send 403 too. Web servers do it when they may not read a file, or when a folder has no start page.',
     ],
     useWhen: ['You know who is asking, and this user may not do it.', 'A rule forbids the request for everybody, for example from outside the company.'],

@@ -393,7 +393,10 @@ Content-Length: 620
 </d:multistatus>`,
       note: 'The status line says 207. The 208 stands inside, because /team/shared/ is the same folder as /team/docs/.',
     },
-    headers: [{ name: 'DAV', why: 'In the request, “bind” says that the client understands 208.' }],
+    headers: [
+      { name: 'DAV', why: 'In the request, “bind” says that the client understands 208.' },
+      { name: 'Depth', why: 'In the request, “infinity” asks for all levels. Only then can 208 occur.' },
+    ],
     cacheable: false,
     caching: 'No. It is a note inside another answer.',
     retry: 'Not needed. It is not an error.',
@@ -409,7 +412,7 @@ Content-Length: 620
     short: 'The answer has only the changes since the version that the client already has.',
     explanation: [
       'The client says which version it has, and which kinds of difference it can apply. The server then sends just the difference instead of the whole document. “IM” stands for instance manipulation.',
-      'The idea was meant to save bandwidth, but browsers never took it up widely. Some feed readers use an unofficial variant of it to get only the new entries.',
+      'The idea was meant to save bandwidth, but browsers never took it up widely, so you will hardly meet it.',
     ],
     useWhen: ['The client sent A-IM with a method that you support, and you know the version that it has.'],
     avoidWhen: ['The client did not send A-IM. Then send the full document with 200.'],
