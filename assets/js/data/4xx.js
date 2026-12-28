@@ -78,7 +78,7 @@ Content-Length: 75
 {"error":"invalid_token","message":"The token has expired. Get a new one."}`,
     },
     headers: [
-      { name: 'WWW-Authenticate', why: 'Required. It names the way to sign in, and can say what was wrong with a token.' },
+      { name: 'WWW-Authenticate', required: true, why: 'Required. It names the way to sign in, and can say what was wrong with a token.' },
       { name: 'Authorization', why: 'In the request, it carries the credentials.' },
     ],
     cacheable: false,
@@ -244,7 +244,7 @@ Content-Length: 65
 {"error":"method_not_allowed","message":"Reports are read-only."}`,
     },
     headers: [
-      { name: 'Allow', why: 'Required. It lists the methods that work at this address.' },
+      { name: 'Allow', required: true, why: 'Required. It lists the methods that work at this address.' },
       { name: 'Cache-Control', why: 'Caches may keep a 405, although in practice they store answers to GET and HEAD only.' },
     ],
     cacheable: true,
@@ -324,7 +324,7 @@ Please sign in to the proxy.`,
       note: 'For https addresses, the client first asks the proxy for a tunnel with CONNECT.',
     },
     headers: [
-      { name: 'Proxy-Authenticate', why: 'Required. It says how to sign in to the proxy.' },
+      { name: 'Proxy-Authenticate', required: true, why: 'Required. It says how to sign in to the proxy.' },
       { name: 'Proxy-Authorization', why: 'In the next request, it carries the credentials for the proxy.' },
     ],
     cacheable: false,
@@ -1025,8 +1025,8 @@ Content-Length: 30
 Please connect with WebSocket.`,
     },
     headers: [
-      { name: 'Upgrade', why: 'Required. It names the protocol that the server wants.' },
-      { name: 'Connection', why: 'It has the value “Upgrade”, because the Upgrade header is only for this connection.' },
+      { name: 'Upgrade', required: true, why: 'Required. It names the protocol that the server wants.' },
+      { name: 'Connection', required: true, why: 'It has the value “Upgrade”, because the Upgrade header is only for this connection.' },
     ],
     cacheable: false,
     caching: 'No, not without explicit headers.',

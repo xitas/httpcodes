@@ -19,7 +19,8 @@
 //   tips          { client, server }, lists of sentences
 //   example       { request, response, note }: raw messages, where a line break
 //                 stands for CRLF; response is null if none is sent
-//   headers       [{ name, why }]
+//   headers       [{ name, why, required }]: required is true for a header that an
+//                 answer with this code must have
 //   cacheable     whether caches may store it without explicit headers
 //   caching, retry   when to store it, and when to try again
 //   confused      [[code, difference]]: each pair is written once, at the code

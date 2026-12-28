@@ -32,6 +32,30 @@ function each(codes, check) {
 
 const NOTES = / \((?:TEMPORARY|OBSOLETED)\b.*\)$/;
 
+// Connection comes with every Upgrade (7.8). 226: RFC 3229, 10.3 and 10.4.1;
+// 449: MS-WDV, 3.2.5.6.
+const REQUIRED = {
+  101: ['Upgrade', 'Connection'],
+  206: ['Content-Range'],
+  226: ['IM', 'ETag'],
+  401: ['WWW-Authenticate'],
+  405: ['Allow'],
+  407: ['Proxy-Authenticate'],
+  426: ['Upgrade', 'Connection'],
+  449: ['Ms-Echo-Request'],
+};
+
+test('headers that an answer must have are marked, and the examples have them', () => {
+  each(all, ({ code, headers, example }) => {
+    const required = headers.filter((header) => header.required).map(({ name }) => name);
+    assert.deepEqual(required, REQUIRED[code] ?? []);
+    for (const { required: mark } of headers) assert.ok(mark === undefined || mark === true);
+    if (!required.length) return;
+    const answer = parseResponses(example.response).find((response) => response.code === code);
+    for (const name of required) assert.ok(answer.headers.has(name.toLowerCase()), name);
+  });
+});
+
 test('each file has the codes of one category, in order', () => {
   for (const { name, codes } of files) {
     const numbers = codes.map(({ code }) => code);

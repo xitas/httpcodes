@@ -180,7 +180,7 @@ Content-Length: 71
 <script>document.cookie="zone="+new Date().getTimezoneOffset()</script>`,
     },
     headers: [
-      { name: 'Ms-Echo-Request', why: 'Required by the specification. The client copies its value into the next request.' },
+      { name: 'Ms-Echo-Request', required: true, why: 'Required by the specification. The client copies its value into the next request.' },
       { name: 'Ms-Echo-Reply', why: 'In the repeated request, it has the value that the server sent.' },
     ],
     cacheable: false,
