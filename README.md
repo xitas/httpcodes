@@ -55,7 +55,7 @@ npx playwright install chromium firefox
 
 | | |
 | --- | --- |
-| First load, with all content | 90 KB compressed, 22 files |
+| First load, with all content | 92 KB compressed, 22 files |
 | Usable on "Slow 4G" with a 4 times slower processor | about 4.0 s from the local server, 2.3 s over HTTP/2, as on GitHub Pages |
 | A key in the search, with its results shown | about 1.4 ms; 8.4 ms with the slower processor |
 
