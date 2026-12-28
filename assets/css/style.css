@@ -379,8 +379,17 @@ a {
   padding-right: 0.75rem;
 }
 
-.results-count {
+.results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 45rem;
   margin-bottom: 0.5rem;
+}
+
+#results-count {
+  min-width: 0;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -595,11 +604,11 @@ a {
 }
 
 /* The outline of a filled row must differ from the row. */
-.rows .code-link:focus-visible {
+:is(.rows, .results-list) .code-link:focus-visible {
   outline-offset: -2px;
 }
 
-.rows .code-link[aria-current]:focus-visible {
+:is(.rows, .results-list) .code-link[aria-current]:focus-visible {
   outline-color: var(--selected-text);
   outline-offset: -4px;
 }
@@ -838,8 +847,17 @@ a {
     border-right: 1px solid var(--line);
   }
 
-  [data-view="code"] > .list {
+  [data-view="code"] > :is(.list, .results) {
     padding-top: 0;
+  }
+
+  [data-view="code"] > .results > .results-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 1.25rem 0 0.625rem 0.5rem;
+    background: var(--bg);
   }
 
   [data-view="code"][data-searching="true"] > .list,
@@ -854,8 +872,17 @@ a {
 
 /* No list: the actions are above the code, and results take its place. */
 @media not all and (min-width: 60rem) {
-  [data-view="code"][data-searching="true"] > #start-title {
+  [data-view="code"][data-searching="true"][data-kept="false"] > #start-title {
     display: block;
+  }
+
+  /* Results kept on a wide window that became small: the code stays in view. */
+  [data-view="code"][data-kept="true"] > .code {
+    display: grid;
+  }
+
+  [data-view="code"][data-kept="true"] > .results {
+    display: none;
   }
 
   [data-view="code"] > .list {

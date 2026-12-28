@@ -7,9 +7,10 @@ const Search = (() => {
   const TRIES = ['404', 'too many requests', 'not logged in'];
   let onChange = () => {};
   let timer = 0;
+  let shown = ''; // The search whose results are there.
 
   const query = () => $('search').value;
-  const countText = (count) => (count === 1 ? '1 code found' : `${count} codes found`);
+  const countText = (count) => (count === 1 ? '1 result' : `${count} results`);
 
   // The answer for a number in the search that is not here, or null.
   function missing(text) {
@@ -36,6 +37,7 @@ const Search = (() => {
 
   function render() {
     const text = query().trim();
+    shown = text;
     clearTimeout(timer);
     $('results').hidden = !text;
     if (text) {
@@ -46,17 +48,31 @@ const Search = (() => {
       $('results-nothing').replaceChildren(...(found.length ? [] : nothing(text)));
       $('results').scrollTop = 0;
       timer = setTimeout(() => Dom.announce(said), ANNOUNCE_MS);
+    } else {
+      $('results-list').replaceChildren();
     }
     onChange(text);
   }
 
-  // Puts a text into the field and shows what it finds.
+  // Puts a text into the field and shows what it finds. Results that are there
+  // already stay, with their position.
   function set(text) {
     $('search').value = text;
-    render();
+    if (text.trim() !== shown) render();
   }
 
   const links = () => [...$('results-list').querySelectorAll('.code-link')];
+
+  const has = (code) => links().some((link) => Number(link.dataset.code) === code);
+
+  // Marks the open code, if it is one of the results.
+  function mark(code) {
+    for (const link of links()) {
+      if (Number(link.dataset.code) === code) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  const reveal = () => Lists.reveal($('results'), $('results-head'));
 
   // What Enter opens: the code itself, or the best result.
   function best() {
@@ -80,6 +96,11 @@ const Search = (() => {
       if (code !== null) onOpen(code, 'results');
     });
 
+    $('results-clear').addEventListener('click', () => {
+      set('');
+      $('search').focus();
+    });
+
     const inSearch = (event) => event.target === $('search') || $('results').contains(event.target);
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -87,13 +108,17 @@ const Search = (() => {
         event.preventDefault();
         $('search').focus();
         $('search').select();
-      } else if (inSearch(event) && event.key === 'Escape' && query()) {
+      } else if (event.key === 'Escape' && query()) {
         event.preventDefault();
+        const wasInSearch = inSearch(event);
         set('');
-        $('search').focus();
-      } else if (inSearch(event) && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        if (wasInSearch) $('search').focus();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         const stops = [$('search'), ...links()];
-        const at = stops.indexOf(document.activeElement);
+        // Right after opening a result, the focus is on the heading of the code.
+        // From there the arrow keys go on from that result.
+        const isOnTitle = event.target.id === 'code-title' && $('results').checkVisibility();
+        const at = isOnTitle ? stops.findIndex((stop) => stop.hasAttribute('aria-current')) : stops.indexOf(document.activeElement);
         const next = stops[at + (event.key === 'ArrowDown' ? 1 : -1)];
         if (at < 0 || !next) return;
         event.preventDefault();
@@ -102,5 +127,5 @@ const Search = (() => {
     });
   }
 
-  return { create, query, set };
+  return { create, query, set, has, mark, reveal };
 })();

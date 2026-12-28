@@ -71,7 +71,7 @@ async function checkPage(context, url, networkUrl) {
       await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
     }
     await page.getByLabel('Search for').fill('timeout');
-    await expect(page.getByText('codes found')).toBeVisible();
+    await expect(page.locator('#results-count')).toBeVisible();
   });
 
   await test.step('makes no outside request and has no errors', async () => {

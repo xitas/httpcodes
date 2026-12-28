@@ -73,11 +73,21 @@ const App = (() => {
   let route = Route.parse(window.location.hash);
   let entryId = null;
 
+  // Whether there is room for a list next to a code.
+  const wide = window.matchMedia('(min-width: 60rem)');
+
   const newId = () => `${Date.now()}-${Math.random()}`;
   const linkTo = ({ code, place }) => document.querySelector(`.app [data-place="${place}"][data-code="${code}"]`);
 
   function takeLook(focus = null) {
-    return { scroll: window.scrollY, query: Search.query(), isOpen: StartPage.isUnofficialOpen(), focus };
+    return {
+      scroll: window.scrollY,
+      query: Search.query(),
+      isKept: $('main').dataset.kept === 'true',
+      resultsScroll: $('results').scrollTop,
+      isOpen: StartPage.isUnofficialOpen(),
+      focus,
+    };
   }
 
   // Remembers the page that is left. `focus` is the link that leads away.
@@ -99,9 +109,15 @@ const App = (() => {
     else if (view === 'missing') CodePage.showMissing(code, pageActions);
     else $('code').replaceChildren();
     if (view === 'start') StartPage.openUnofficial(look?.isOpen ?? group === 'unofficial');
-    Search.set(look?.query ?? '');
+    // On wide screens, the results stay next to a code that is one of them.
+    const isKept = look ? look.isKept : !isFirst && wide.matches && view === 'code' && Search.has(code);
+    if (look || !isKept) Search.set(look?.query ?? '');
+    $('main').dataset.kept = String(Boolean(isKept));
+    Search.mark(view === 'code' ? code : null);
     showFavorites();
     if (view !== 'start') CodeList.open(code);
+    if (look) $('results').scrollTop = look.resultsScroll;
+    else Search.reveal();
 
     const heading = view === 'start' ? (group ? StartPage.heading(group) : $('start-title')) : $('code-title');
     const link = look?.focus ? linkTo(look.focus) : null;
@@ -186,10 +202,18 @@ const App = (() => {
   CodeList.create();
   Search.create({
     onOpen: (code, place) => go(`#${code}`, { code, place }),
-    onSearch: (text) => ($('main').dataset.searching = String(text !== '')),
+    onSearch: (text) => {
+      $('main').dataset.searching = String(text !== '');
+      $('main').dataset.kept = 'false';
+      Search.mark(route.view === 'code' ? route.code : null);
+      if (!text) CodeList.reveal();
+    },
   });
   // The list next to a code is not there on small screens.
-  window.matchMedia('(min-width: 60rem)').addEventListener('change', CodeList.reveal);
+  wide.addEventListener('change', () => {
+    CodeList.reveal();
+    Search.reveal();
+  });
 
   const { state } = window.history;
   window.history.scrollRestoration = 'manual';

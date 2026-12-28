@@ -65,11 +65,14 @@
       </div>
     </header>
 
-    <main id="main" tabindex="-1" data-view="start" data-searching="false">
+    <main id="main" tabindex="-1" data-view="start" data-searching="false" data-kept="false">
       <p class="notice" id="note" hidden></p>
       <h1 id="start-title" tabindex="-1">HTTP status codes</h1>
       <section class="results" id="results" aria-label="Search results" hidden>
-        <p class="results-count" id="results-count"></p>
+        <div class="results-head" id="results-head">
+          <p id="results-count"></p>
+          <button type="button" class="button small not-phone" id="results-clear">Clear search</button>
+        </div>
         <ul class="results-list" id="results-list" role="list"></ul>
         <div id="results-nothing"></div>
       </section>

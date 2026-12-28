@@ -26,15 +26,7 @@ const CodeList = (() => {
 
   const rows = () => [...$('list').querySelectorAll('.code-link')];
 
-  // Scrolls the list, not the page, and only if the open code is out of view.
-  function reveal() {
-    const list = $('list');
-    const row = $('list-codes').querySelector('[aria-current]');
-    if (!row || !list.clientHeight) return;
-    const box = list.getBoundingClientRect();
-    const { top, bottom, height } = row.getBoundingClientRect();
-    if (top < box.top + $('filter-bar').offsetHeight || bottom > box.bottom) list.scrollTop += top - box.top - (box.height - height) / 2;
-  }
+  const reveal = () => Lists.reveal($('list'), $('filter-bar'));
 
   function open(code) {
     for (const row of rows()) {

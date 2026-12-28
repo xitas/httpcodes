@@ -34,5 +34,15 @@ const Lists = (() => {
   const list = (codes, place, name) => make('ul', { class: name, role: 'list' }, ...items(codes, place));
   const result = (entry) => make('li', {}, link(entry, 'results', ' ', make('span', { class: 'code-short' }, entry.short)));
 
-  return { GROUPS, badge, list, result };
+  // Scrolls a list, not the page, to the open code, and only if it is out of
+  // view. `head` stays at the top of the list and covers what is below it.
+  function reveal(box, head) {
+    const row = [...box.querySelectorAll('[aria-current]')].at(-1);
+    if (!row || !box.clientHeight) return;
+    const { top: start, bottom: end, height: room } = box.getBoundingClientRect();
+    const { top, bottom, height } = row.getBoundingClientRect();
+    if (top < start + head.offsetHeight || bottom > end) box.scrollTop += top - start - (room - height) / 2;
+  }
+
+  return { GROUPS, badge, list, result, reveal };
 })();

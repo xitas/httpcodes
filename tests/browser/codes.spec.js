@@ -129,7 +129,7 @@ test('search by code, name and problem, with the keyboard only', async ({ page }
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('404 Not Found');
   await expect(title).toBeFocused();
-  await expect(search).toHaveValue('');
+  await expect(search).toHaveValue('404');
 
   // Next to a code, the results take the place of the list.
   await page.keyboard.press('/');
@@ -137,7 +137,7 @@ test('search by code, name and problem, with the keyboard only', async ({ page }
   await expect(results.first()).toContainText('401 Unauthorized The server does not know who you are.');
   await expect(list).toBeHidden();
   await expect(title).toBeVisible();
-  await expect(announced).toHaveText(/^\d+ codes found$/);
+  await expect(announced).toHaveText(/^\d+ results$/);
   await page.keyboard.press('ArrowDown');
   await expect(results.first()).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -171,6 +171,93 @@ test('search by code, name and problem, with the keyboard only', async ({ page }
   await expect(page.locator('#results-nothing')).toContainText('Twitter used it');
   await search.press('Enter');
   await expect(title).toHaveText('420');
+});
+
+test('on wide screens, results stay next to the code that was opened from them', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  const { search, title, results, button, tile, row, list } = parts(page);
+  const current = page.locator('#results-list [aria-current]');
+  const place = () => page.locator('#results').evaluate((node) => Math.round(node.scrollTop));
+  await page.goto('./');
+  await search.fill('timeout');
+  await expect(page.locator('#results-count')).toHaveText(/^\d+ results$/);
+  const count = await results.count();
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await expect(title).toBeFocused();
+  await expect(search).toHaveValue('timeout');
+  await expect(results).toHaveCount(count);
+  await expect(current).toContainText('504');
+  await expect(tile(100)).toBeHidden();
+
+  // The next result: an arrow key and Enter, or one click.
+  await page.keyboard.press('ArrowDown');
+  await expect(results.nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('408 Request Timeout');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText('408');
+  await results.last().click();
+  await expect(current).toHaveAttribute('data-code', String(await results.last().getAttribute('data-code')));
+  const scrolled = await place();
+  expect(scrolled).toBeGreaterThan(0);
+  const last = await title.textContent();
+
+  // From a code to one that is not among the results, and all the way back.
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.goto('./#200');
+  await expect(title).toHaveText('200 OK');
+  await expect(search).toHaveValue('');
+  await expect(list).toBeVisible();
+  await page.goBack();
+  await expect(title).toHaveText(last);
+  await expect(search).toHaveValue('timeout');
+  await expect(current).toHaveCount(1);
+  await expect.poll(place).toBe(scrolled);
+  await expect.poll(() => scrollOf(page)).toBe(300);
+  await page.goBack();
+  await expect(title).toHaveText('408 Request Timeout');
+  await expect(results.last()).toBeFocused();
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveTitle('httpcodes');
+  await expect(results).toHaveCount(count);
+  await expect(results.first()).toBeFocused();
+  await page.goForward();
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await expect(current).toContainText('504');
+
+  // A similar code that is among the results keeps them, another one does not.
+  const similar = page.getByRole('region', { name: 'Easily confused with' });
+  await similar.getByRole('link', { name: '408 Request Timeout' }).click();
+  await expect(current).toContainText('408');
+  await page.goBack();
+  await similar.getByRole('link', { name: '502 Bad Gateway' }).click();
+  await expect(title).toHaveText('502 Bad Gateway');
+  await expect(search).toHaveValue('');
+  await expect(row(502)).toBeInViewport();
+
+  // Clearing by button and by Escape brings back the list, at the open code.
+  for (const clear of [() => button('Clear search').click(), () => page.keyboard.press('Escape')]) {
+    await search.fill('cloudflare');
+    await results.filter({ hasText: '526' }).click();
+    await expect(title).toContainText('526');
+    await clear();
+    await expect(search).toHaveValue('');
+    await expect(title).toContainText('526');
+    await expect(row(526)).toBeInViewport();
+    await expect(row(526)).toHaveAttribute('aria-current', 'page');
+  }
+
+  // A window that becomes small shows the code, not the results over it.
+  await search.fill('timeout');
+  await results.first().click();
+  await page.setViewportSize({ width: 700, height: 800 });
+  await expect(title).toBeVisible();
+  await expect(results.first()).toBeHidden();
+  await search.fill('gone');
+  await expect(results.first()).toContainText('410');
+  await expect(title).toBeHidden();
 });
 
 test('the filter shows one category and lets go for a code outside it', async ({ page }) => {
@@ -327,6 +414,15 @@ test('phones: one list, category buttons, and a page with its own back button', 
     await expect(results.first()).toBeVisible();
     await expect(tile(100)).toBeHidden();
     await checkPhone(page);
+    // Opening a result ends the search, and Back brings it back.
+    await expect(button('Clear search')).toBeHidden();
+    await results.first().click();
+    await expect(title).toHaveText('504 Gateway Timeout');
+    await expect(search).toHaveValue('');
+    await expect(results).toHaveCount(0);
+    await button('Back').click();
+    await expect(search).toHaveValue('timeout');
+    await expect(results.first()).toBeFocused();
     await search.fill('zzzz');
     await checkPhone(page);
     await page.goto('./#unofficial');
