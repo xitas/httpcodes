@@ -130,7 +130,7 @@ Content-Length: 99
     kind: 'official',
     common: true,
     aka: ['Service Temporarily Unavailable'],
-    words: ['server down', 'maintenance', 'overloaded', 'server busy', 'try again later', 'site is down', 'temporarily offline'],
+    words: ['server down', 'maintenance', 'overloaded', 'overload', 'server busy', 'try again later', 'site is down', 'temporarily offline'],
     source: { document: 'RFC 9110', section: '15.6.4', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4' },
     short: 'The server can’t answer now. It is overloaded or under maintenance.',
     explanation: [

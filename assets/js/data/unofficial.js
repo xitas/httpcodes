@@ -191,6 +191,7 @@ Content-Length: 71
   {
     code: 460,
     name: 'Client Closed Connection',
+    unnamed: true,
     kind: 'unofficial',
     usedBy: 'AWS Application Load Balancer',
     sends: null,
@@ -224,6 +225,7 @@ Host: api.example.com`,
   {
     code: 463,
     name: 'Too Many Forwarded Addresses',
+    unnamed: true,
     kind: 'unofficial',
     usedBy: 'AWS Application Load Balancer',
     aka: [],
@@ -258,6 +260,7 @@ Content-Length: 0`,
   {
     code: 464,
     name: 'Incompatible Protocol Version',
+    unnamed: true,
     kind: 'unofficial',
     usedBy: 'AWS Application Load Balancer',
     aka: [],
@@ -742,11 +745,11 @@ error code: 526`,
     code: 529,
     name: 'Service Is Overloaded',
     kind: 'unofficial',
-    usedBy: 'Qualys SSL Labs and a few other APIs',
+    usedBy: 'Some APIs',
     aka: [],
-    words: ['overloaded', 'overloaded error', 'too much load', 'ssl labs'],
+    words: ['overloaded', 'overloaded error', 'too much load'],
     source: { document: 'Qualys SSL Labs API documentation v3', section: 'Error Response Status Codes', url: 'https://github.com/ssllabs/ssllabs-scan/blob/master/ssllabs-api-docs-v3.md' },
-    short: 'Some APIs: the whole service has too much to do right now. It is not your fault.',
+    short: 'Some APIs use it to say: we are overloaded, try again later. It is not your fault.',
     explanation: [
       'A few APIs use the number to separate two cases: 429 when you have sent too much, and 529 when the service is overloaded by all its users together.',
       'The official code for this is 503. Clients that do not know 529 treat it as a 500.',
@@ -755,11 +758,11 @@ error code: 526`,
     avoidWhen: ['You build your own API. Use 503 with Retry-After, which every client understands.'],
     causes: ['Many users ask the service at the same time.'],
     tips: {
-      client: ['Wait clearly longer than after a 429. SSL Labs advises about 30 minutes for its service.', 'Add some chance to the pause, so that not all clients come back at once.'],
+      client: ['Wait clearly longer than after a 429. Some services advise a pause of 30 minutes, so read the documentation.', 'Add some chance to the pause, so that not all clients come back at once.'],
       server: ['Consider 503 instead. Many libraries repeat a request after a 503 on their own, but do not know 529.'],
     },
     example: {
-      request: `GET /v3/analyze?host=www.example.com HTTP/1.1
+      request: `GET /v1/reports/2026 HTTP/1.1
 Host: api.example.com`,
       response: `HTTP/1.1 529 
 Content-Type: application/json

@@ -10,7 +10,7 @@ test('the file for reviewing has every code with its source, by category', () =>
   const markdown = toMarkdown(Codes);
   const headings = [...markdown.matchAll(/^### (\d{3}) /gm)].map(([, code]) => Number(code));
   assert.deepEqual([...headings].sort((a, b) => a - b), Codes.all.map(({ code }) => code));
-  assert.deepEqual([...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title.split(' ')[0]), ['1xx', '2xx', '3xx', '4xx', '5xx', 'Unofficial']);
+  assert.deepEqual([...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title.split(' ')[0]), ['1xx', '2xx', '3xx', '4xx', '5xx', 'Unofficial', 'Other']);
   for (const { source, example } of Codes.all) {
     assert.ok(markdown.includes(`](<${source.url}>)`));
     assert.ok(markdown.includes(example.request));

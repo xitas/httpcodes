@@ -80,13 +80,14 @@ const FIELDS = ['code', 'name', 'kind', 'aka', 'words', 'source', 'short', 'expl
 
 test('every field is there, with a length that fits', () => {
   each(all, (entry) => {
-    const optional = ['common', 'sends', ...(entry.kind === 'unofficial' ? ['usedBy'] : [])];
+    const optional = ['common', 'sends', ...(entry.kind === 'unofficial' ? ['usedBy', 'unnamed'] : [])];
     for (const field of FIELDS) assert.ok(field in entry, `${field} is missing`);
     for (const field of Object.keys(entry)) assert.ok(FIELDS.includes(field) || optional.includes(field), `${field} is unknown`);
 
     isText(entry.name, 40);
     isSentence(entry.short, 120);
     if (entry.kind === 'unofficial') isText(entry.usedBy, 60);
+    if ('unnamed' in entry) assert.equal(entry.unnamed, true);
     for (const text of [...entry.aka, ...entry.words]) isText(text, 60);
     assert.ok(entry.words.length >= 2, 'too few search words');
 

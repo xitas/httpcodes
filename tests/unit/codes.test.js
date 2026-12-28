@@ -41,6 +41,39 @@ test('related codes point both ways, with the same sentence', () => {
   assert.deepEqual(Codes.related(999), []);
 });
 
+test('codes without a name of their own are marked', () => {
+  assert.deepEqual(Codes.all.filter(({ unnamed }) => unnamed).map(({ code }) => code), [460, 463, 464]);
+});
+
+test('numbers that are not here get a small answer', () => {
+  // RFC 9110, section 15: an unknown code counts as the x00 code of its class.
+  for (let code = 100; code <= 599; code += 1) {
+    const answer = Codes.missing(code);
+    if (Codes.byCode(code)) {
+      assert.equal(answer, null);
+      continue;
+    }
+    assert.equal(answer.valid, true);
+    assert.equal(answer.treatedAs, Codes.byCode(Number(`${String(code)[0]}00`)));
+    assert.equal(answer.category, answer.treatedAs.category);
+    assert.ok(answer.text.startsWith(`${code} is not in the official list.`));
+    assert.ok(answer.text.includes(`${answer.treatedAs.code} ${answer.treatedAs.name}`));
+    assert.equal(Boolean(answer.reason), [420, 498, 509].includes(code), String(code));
+  }
+  assert.deepEqual(Codes.missing('471'), Codes.missing(471));
+  for (const code of [-1, 0, 7, 99, 600, 999, '1000']) {
+    const answer = Codes.missing(code);
+    assert.equal(answer.valid, false);
+    assert.match(answer.text, /is not a valid status code/);
+    assert.equal(answer.treatedAs, undefined);
+  }
+  for (const other of ['', ' ', 'abc', '4xx', '404', 404.5, null, undefined]) assert.equal(Codes.missing(other), null);
+});
+
+test('"overloaded" finds 503 first, then 529', () => {
+  for (const query of ['overloaded', 'overload', 'overloaded try again later']) assert.deepEqual(found(query).slice(0, 2), [503, 529], query);
+});
+
 // What people type, and the code that must come first.
 const SEARCHES = [
   // Codes

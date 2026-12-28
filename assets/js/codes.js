@@ -4,6 +4,8 @@
 // have one list of codes each. The fields of a code:
 //   code, name    the number, and the current official name (for an unofficial
 //                 code, the name that its maker or most people use)
+//   unnamed       true if the maker of an unofficial code gives it no name, and
+//                 the one here only describes it
 //   kind          official, temporary, unused, deprecated or unofficial
 //   common        true for the codes that people meet most
 //   usedBy        who uses an unofficial code
@@ -39,6 +41,35 @@ const Codes = (() => {
 
   const byCode = (code) => numbers.get(Number(code)) ?? null;
   const byCategory = (id) => all.filter(({ category }) => category === id);
+
+  // Why some codes that people may look for are not here.
+  const LEFT_OUT = new Map([
+    [420, 'Twitter used it from 2010 for clients that sent too many requests, but its documentation of the code is gone, and the official code for this is 429.'],
+    [498, 'ArcGIS uses it for an invalid token, but only inside the JSON body of a 200 answer, so it is not an HTTP status there.'],
+    [509, 'Some web hosts show it when a site has used up its bandwidth, but we found no documentation that defines it.'],
+  ]);
+
+  // The answer for a number that byCode() does not know; null for a known code
+  // and for anything that is not a whole number. valid is false outside 100 to
+  // 599. treatedAs is the code that clients must take an unknown one for, and
+  // reason says why a code that people may look for was left out, or is null.
+  function missing(code) {
+    const number = /^\s*-?\d+\s*$/.test(code) ? Number(code) : NaN;
+    if (Number.isNaN(number) || numbers.has(number)) return null;
+    if (number < 100 || number > 599) {
+      return { code: number, valid: false, text: `${number} is not a valid status code. Status codes go from 100 to 599.` };
+    }
+    const treatedAs = numbers.get(Math.floor(number / 100) * 100);
+    return {
+      code: number,
+      valid: true,
+      category: treatedAs.category,
+      treatedAs,
+      text: `${number} is not in the official list. Clients treat it like ${treatedAs.code} ${treatedAs.name}, the general code of its class.`,
+      reason: LEFT_OUT.get(number) ?? null,
+      source: { document: 'RFC 9110', section: '15', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15' },
+    };
+  }
 
   // Returns [{ entry, difference }]: the codes that are easily confused with this one.
   const relations = new Map(all.map(({ code }) => [code, []]));
@@ -170,5 +201,5 @@ const Codes = (() => {
       .map(({ entry }) => entry);
   }
 
-  return { all, categories: CATEGORIES, byCode, byCategory, related, search };
+  return { all, categories: CATEGORIES, byCode, byCategory, missing, related, search };
 })();

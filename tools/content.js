@@ -22,8 +22,9 @@ const block = (text) => ['```http', text, '```', ''];
 const quoted = (texts) => texts.map((text) => `“${plain(text)}”`).join(', ');
 
 function describe(entry, related) {
-  const { code, name, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, causes, tips, example, headers, caching, retry } = entry;
+  const { code, name, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, causes, tips, example, headers, caching, retry } = entry;
   const facts = [`Kind: ${kind}${common ? ', common' : ''}`];
+  if (unnamed) facts.push('No official name: the name here only describes it');
   if (usedBy) facts.push(`Used by: ${plain(usedBy)}`);
   if (sends !== undefined) facts.push(sends === null ? 'No answer reaches the client' : `The client gets ${sends}`);
   if (aka.length) facts.push(`Also known as: ${quoted(aka)}`);
@@ -65,6 +66,12 @@ function toMarkdown(Codes) {
   for (const [title, codes] of chapters) {
     lines.push(`## ${title}`, '', ...codes.flatMap((entry) => describe(entry, Codes.related(entry.code))));
   }
+  lines.push('## Other numbers', '');
+  for (let code = 100; code <= 599; code += 1) {
+    const { text, reason } = Codes.missing(code) ?? {};
+    if (reason) lines.push(`- ${plain(text)} ${plain(reason)}`);
+  }
+  lines.push(`- Any other number, for example: ${plain(Codes.missing(471).text)}`, `- Outside the range, for example: ${plain(Codes.missing(600).text)}`);
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
