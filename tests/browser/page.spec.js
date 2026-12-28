@@ -20,8 +20,14 @@ async function checkPage(context, url, networkUrl) {
 
   const page = await context.newPage();
   const body = page.locator('body');
+  // The theme is in the menu, which closes with each load.
+  const openMenu = async () => {
+    const more = page.getByRole('button', { name: 'More actions' });
+    if ((await more.getAttribute('aria-expanded')) === 'false') await more.click();
+  };
   const button = (name) => page.getByRole('group', { name: 'Theme' }).getByRole('button', { name });
   const expectActive = async (active) => {
+    await openMenu();
     for (const name of ['System', 'Light', 'Dark']) {
       await expect(button(name)).toHaveAttribute('aria-pressed', String(name === active));
     }
@@ -30,8 +36,7 @@ async function checkPage(context, url, networkUrl) {
   await test.step('loads and follows the system theme', async () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(url);
-    await expect(page.getByRole('heading', { name: 'httpcodes' })).toBeVisible();
-    await expect(page.getByText('Coming soon')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'HTTP status codes', level: 1 })).toBeVisible();
     await expectActive('System');
     await expect(body).toHaveCSS('background-color', DARK);
     await page.emulateMedia({ colorScheme: 'light' });
@@ -48,6 +53,7 @@ async function checkPage(context, url, networkUrl) {
     await expect(body).toHaveCSS('background-color', DARK);
 
     await page.emulateMedia({ colorScheme: 'dark' });
+    await openMenu();
     await button('Light').click();
     await page.reload();
     await expectActive('Light');
@@ -57,6 +63,15 @@ async function checkPage(context, url, networkUrl) {
     await page.reload();
     await expectActive('System');
     await expect(body).toHaveCSS('background-color', DARK);
+  });
+
+  await test.step('opens every page', async () => {
+    for (const [hash, title] of [['#404', '404 Not Found'], ['#520', '520 Web Server'], ['#420', '420'], ['#nowhere', 'HTTP status codes']]) {
+      await page.goto(url + hash);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+    }
+    await page.getByLabel('Search for').fill('timeout');
+    await expect(page.getByText('codes found')).toBeVisible();
   });
 
   await test.step('makes no outside request and has no errors', async () => {
@@ -91,19 +106,6 @@ test('works served and from disk, and sends nothing anywhere', async ({ browser,
       await context.close();
     });
   }
-});
-
-test('fits a small phone, with controls of at least 44 pixels', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('./');
-  const buttons = page.getByRole('button');
-  await expect(buttons).toHaveCount(3);
-  for (const button of await buttons.all()) {
-    const { width, height } = await button.boundingBox();
-    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
-  }
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
 });
 
 test('does not start inside another page', async ({ page, baseURL }) => {

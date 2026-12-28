@@ -35,5 +35,8 @@ test('the page only points to its own files', () => {
 
 test('the page loads every script once', () => {
   const loaded = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(([, address]) => address);
+  const preloaded = [...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(([, address]) => address);
+  const atTheEnd = [...html.slice(html.indexOf('<body>')).matchAll(/<script src="([^"]+)">/g)].map(([, address]) => address);
+  assert.deepEqual(preloaded, atTheEnd, 'fetched at once, in the same order');
   assert.deepEqual(loaded.sort(), scripts.toSorted());
 });

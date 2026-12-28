@@ -1,0 +1,345 @@
+'use strict';
+
+const { test, expect } = require('@playwright/test');
+const { loadCodes } = require('../unit/helpers.js');
+
+const Codes = loadCodes();
+const DESKTOP = { width: 1280, height: 800 };
+
+// What the tests need of the page, by the names a person sees.
+const parts = (page) => ({
+  search: page.getByLabel('Search for a code, a name or a problem'),
+  title: page.locator('#code-title'),
+  tile: (code) => page.locator(`#groups [data-code="${code}"]`),
+  list: page.getByRole('navigation', { name: 'All codes' }),
+  row: (code) => page.locator(`#list-codes [data-code="${code}"]`),
+  results: page.locator('#results-list .code-link'),
+  announced: page.locator('#announce'),
+  button: (name) => page.getByRole('button', { name, exact: true }),
+});
+
+const scrollOf = (page) => page.evaluate(() => Math.round(window.scrollY));
+
+// The clipboard itself is not open to tests in every browser.
+const catchCopies = (page) =>
+  page.addInitScript(() => {
+    window.copied = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => void window.copied.push(text) } });
+  });
+const lastCopy = (page) => page.evaluate(() => window.copied.at(-1));
+
+test('from the start page to a code and back, with scroll and focus', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const { title, tile, row, button } = parts(page);
+  await page.goto('./');
+  await expect(page).toHaveTitle('httpcodes');
+  await expect(page.getByText('25 unofficial codes')).toBeVisible();
+  await expect(tile(520)).toBeHidden();
+
+  await tile(503).scrollIntoViewIfNeeded();
+  const before = await scrollOf(page);
+  expect(before).toBeGreaterThan(0);
+  await tile(503).click();
+  await expect(title).toHaveText('503 Service Unavailable');
+  await expect(title).toBeFocused();
+  await expect(page).toHaveTitle('503 Service Unavailable - httpcodes');
+  await expect(page).toHaveURL(/#503$/);
+  await expect.poll(() => scrollOf(page)).toBe(0);
+  await expect(row(503)).toHaveAttribute('aria-current', 'page');
+  await expect(row(503)).toBeInViewport();
+
+  await page.goBack();
+  await expect(tile(503)).toBeFocused();
+  await expect.poll(() => scrollOf(page)).toBe(before);
+  await page.goForward();
+  await expect(title).toHaveText('503 Service Unavailable');
+
+  // From code to code, by the list and by a code that is easily confused.
+  const place = () => page.locator('#list').evaluate((node) => node.scrollTop);
+  const kept = await place();
+  await row(504).click();
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await expect(title).toBeFocused();
+  expect(await place()).toBe(kept);
+  await page.getByRole('region', { name: 'Easily confused with' }).getByRole('link', { name: '408 Request Timeout' }).click();
+  await expect(title).toHaveText('408 Request Timeout');
+  await expect(row(408)).toBeInViewport();
+  await page.goBack();
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await expect(page.getByRole('link', { name: '408 Request Timeout' }).last()).toBeFocused();
+
+  // The unofficial codes are still open after coming back to them.
+  await page.getByRole('link', { name: 'httpcodes, start page' }).click();
+  await expect(page).toHaveURL(/httpcodes\/$/);
+  await page.getByText('25 unofficial codes').click();
+  await tile(520).click();
+  await expect(page.getByText('Used by: Cloudflare.')).toBeVisible();
+  await page.goBack();
+  await expect(tile(520)).toBeFocused();
+  await expect(button('Back')).toBeHidden();
+});
+
+test('the position survives a reload', async ({ page }) => {
+  const { title, tile } = parts(page);
+  await page.goto('./');
+  await tile(504).scrollIntoViewIfNeeded();
+  const before = await scrollOf(page);
+  await tile(504).click();
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await page.reload();
+  await expect(title).toHaveText('504 Gateway Timeout');
+  await page.goBack();
+  await expect(tile(504)).toBeFocused();
+  await expect.poll(() => scrollOf(page)).toBe(before);
+});
+
+test('addresses open groups, missing numbers and the start page', async ({ page }) => {
+  const { title, tile } = parts(page);
+  await page.goto('./#4xx');
+  await expect(page.getByRole('heading', { name: '4xx Client error' })).toBeInViewport();
+  await expect(tile(100)).not.toBeInViewport();
+  await page.goto('./#unofficial');
+  await expect(tile(419)).toBeInViewport();
+
+  await page.goto('./#420');
+  await expect(title).toHaveText('420');
+  await expect(page).toHaveTitle('420 - httpcodes');
+  await expect(page.locator('#code')).toContainText('420 is not in the official list. Clients treat it like 400 Bad Request');
+  await page.locator('#code').getByRole('link', { name: '400 Bad Request' }).click();
+  await expect(title).toHaveText('400 Bad Request');
+
+  for (const [hash, note] of [['#<b>x</b>', 'There is no page “<b>x</b>”. Here are all codes.'], ['#600', '600 is not a valid status code.']]) {
+    await page.goto(`./${hash}`);
+    await expect(page.locator('#note')).toBeVisible();
+    await expect(page.locator('#note')).toContainText(note);
+    await expect(tile(100)).toBeVisible();
+  }
+});
+
+test('search by code, name and problem, with the keyboard only', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const { search, title, results, announced, tile, list } = parts(page);
+  await page.goto('./');
+  await expect(tile(404)).toBeVisible();
+
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+  await page.keyboard.type('404');
+  await expect(results).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('404 Not Found');
+  await expect(title).toBeFocused();
+  await expect(search).toHaveValue('');
+
+  // Next to a code, the results take the place of the list.
+  await page.keyboard.press('/');
+  await page.keyboard.type('not logged in');
+  await expect(results.first()).toContainText('401 Unauthorized The server does not know who you are.');
+  await expect(list).toBeHidden();
+  await expect(title).toBeVisible();
+  await expect(announced).toHaveText(/^\d+ codes found$/);
+  await page.keyboard.press('ArrowDown');
+  await expect(results.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(results.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('401 Unauthorized');
+  await page.goBack();
+  await expect(search).toHaveValue('not logged in');
+  await expect(results.first()).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(list).toBeVisible();
+
+  await page.keyboard.type('bad gatway');
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('502 Bad Gateway');
+
+  await page.keyboard.press('/');
+  await page.keyboard.type('zzzz');
+  await expect(page.getByText('Nothing found for “zzzz”')).toBeVisible();
+  await expect(announced).toHaveText('Nothing found for “zzzz”');
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('502 Bad Gateway');
+  await page.getByRole('button', { name: 'too many requests' }).click();
+  await expect(results.first()).toContainText('429');
+
+  await search.fill('error 420');
+  await expect(page.locator('#results-nothing')).toContainText('Twitter used it');
+  await search.press('Enter');
+  await expect(title).toHaveText('420');
+});
+
+test('the filter shows one category and lets go for a code outside it', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const { title, row } = parts(page);
+  await page.goto('./#404');
+  const choose = async (name) => {
+    await page.locator('#filter').getByText(name, { exact: true }).click();
+    await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+  };
+  await choose('5xx');
+  await expect(row(502)).toBeVisible();
+  await expect(row(404)).toBeHidden();
+  await expect(row(520)).toBeHidden();
+  await choose('Unofficial');
+  await expect(row(520)).toBeVisible();
+  await expect(row(502)).toBeHidden();
+  await row(526).click();
+  await expect(title).toContainText('526');
+  await expect(page.getByRole('radio', { name: 'Unofficial' })).toBeChecked();
+  await page.goto('./#200');
+  await expect(row(200)).toBeInViewport();
+  await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
+});
+
+test('favorites and the chosen side are there after a reload', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const { button, announced } = parts(page);
+  await page.goto('./#429');
+  await expect(button('Favorite')).toHaveAttribute('aria-pressed', 'false');
+  await button('Favorite').click();
+  await expect(button('Favorite')).toHaveAttribute('aria-pressed', 'true');
+  await expect(announced).toHaveText('Added to favorites');
+  await expect(page.getByRole('region', { name: 'Favorites' }).getByRole('link')).toHaveText(/429/);
+  await page.getByText('I run the server').click();
+  await expect(page.getByText('Send Retry-After, and describe the limits')).toBeVisible();
+
+  await page.reload();
+  await expect(button('Favorite')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Send Retry-After, and describe the limits')).toBeVisible();
+  await page.goto('./');
+  const link = page.getByRole('region', { name: 'Favorites' }).getByRole('link');
+  await expect(link).toHaveCount(1);
+  await link.click();
+  await button('Favorite').click();
+  await page.goBack();
+  await expect(page.getByRole('region', { name: 'Favorites' })).toBeHidden();
+});
+
+test('broken data does no harm, and a browser that saves nothing says so', async ({ page }) => {
+  const { button, tile } = parts(page);
+  await page.addInitScript(() => localStorage.setItem('httpcodes.favorites', '{oops'));
+  await page.goto('./');
+  await expect(tile(404)).toBeVisible();
+
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get: () => { throw new Error('blocked'); } }));
+  await page.goto('./#404');
+  await page.reload();
+  await button('Favorite').click();
+  await expect(button('Favorite')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Favorites stay until you close the page.')).toBeVisible();
+  await page.getByRole('link', { name: 'httpcodes, start page' }).click();
+  await expect(page.getByRole('region', { name: 'Favorites' }).getByRole('link')).toHaveCount(1);
+});
+
+test('copies the text, the link and the example', async ({ page, baseURL }) => {
+  await catchCopies(page);
+  const { button, announced } = parts(page);
+  await page.goto('./#404');
+  const entry = Codes.byCode(404);
+  await button('Copy').click();
+  await expect(page.locator('.code-actions')).toContainText('Copied');
+  await expect(announced).toHaveText('Copied');
+  expect(await lastCopy(page)).toBe(`404 Not Found: ${entry.short}`);
+  await button('Copy link').click();
+  await expect.poll(() => lastCopy(page)).toBe(`${baseURL}#404`);
+  await button('Copy example').click();
+  await expect.poll(() => lastCopy(page)).toBe(`${entry.example.request}\n\n${entry.example.response}`);
+  await expect(button('Copy')).toBeVisible();
+});
+
+test('every code opens without an error or an empty section', async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('./');
+  await expect(parts(page).tile(404)).toBeVisible();
+  // In one go inside the page, as 89 visits would take long.
+  const found = await page.evaluate(async (codes) => {
+    const seen = [];
+    for (const { code, name } of codes) {
+      const moved = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+      window.location.hash = String(code);
+      await moved;
+      const article = document.getElementById('code');
+      const title = document.getElementById('code-title').textContent;
+      if (title !== `${code} ${name}`) seen.push(`${code}: the title is ${title}`);
+      const sections = [...article.querySelectorAll('section')];
+      if (sections.length < 6) seen.push(`${code}: only ${sections.length} sections`);
+      for (const node of article.querySelectorAll('section, ul, dl, dd, p, pre, li, .columns')) {
+        const heading = node.matches('section') ? node.querySelector('h2').textContent.length : 0;
+        if (node.textContent.trim().length <= heading) seen.push(`${code}: empty ${node.localName} in ${node.closest('section')?.textContent.slice(0, 30)}`);
+      }
+      if (/undefined|\[object|null/.test(article.textContent.replace(/null[},\]]/g, ''))) seen.push(`${code}: a value is missing`);
+      if (document.documentElement.scrollWidth > document.documentElement.clientWidth) seen.push(`${code}: too wide`);
+    }
+    return seen;
+  }, Codes.all.map(({ code, name }) => ({ code, name })));
+  expect(found).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+// Every control that can be seen has room for a finger, and nothing is wider
+// than the screen.
+async function checkPhone(page) {
+  const problems = await page.evaluate(() => {
+    const list = [];
+    const { scrollWidth, clientWidth } = document.documentElement;
+    if (scrollWidth > clientWidth) list.push(`${scrollWidth - clientWidth} px too wide`);
+    for (const node of document.querySelectorAll('button, a, summary, input, .segmented span')) {
+      if (!node.checkVisibility() || node.closest('.skip-link, .sr-only') || node.type === 'radio') continue;
+      const { width, height } = node.getBoundingClientRect();
+      if (Math.min(width, height) < 43.9) list.push(`${node.localName} “${node.textContent.slice(0, 20)}” is ${Math.round(width)} × ${Math.round(height)}`);
+    }
+    if (parseFloat(getComputedStyle(document.getElementById('search')).fontSize) < 16) list.push('small field');
+    return list;
+  });
+  expect(problems).toEqual([]);
+}
+
+test('phones: one list, category buttons, and a page with its own back button', async ({ page }) => {
+  const { tile, title, button, search, results, list } = parts(page);
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(size);
+    await page.goto('./');
+    await expect(tile(100)).toBeVisible();
+    const [first, second] = [await tile(100).boundingBox(), await tile(101).boundingBox()];
+    expect(second.x).toBe(first.x);
+    await checkPhone(page);
+
+    await page.getByRole('navigation', { name: 'Categories' }).getByRole('link', { name: '5xx' }).click();
+    await expect(tile(500)).toBeInViewport();
+    await expect(page.getByRole('heading', { name: '5xx Server error' })).toBeInViewport({ ratio: 1 });
+    await tile(511).click();
+    await expect(title).toHaveText('511 Network Authentication Required');
+    await expect(list).toBeHidden();
+    await expect(button('Back')).toBeInViewport();
+    await expect(button('Copy')).toBeInViewport();
+    await checkPhone(page);
+    await button('Back').click();
+    await expect(tile(511)).toBeFocused();
+
+    await search.fill('timeout');
+    await expect(results.first()).toBeVisible();
+    await expect(tile(100)).toBeHidden();
+    await checkPhone(page);
+    await search.fill('zzzz');
+    await checkPhone(page);
+    await page.goto('./#unofficial');
+    await checkPhone(page);
+  }
+
+  // Opened from a link, there is no page to go back to.
+  await page.goto('about:blank');
+  await page.goto('./#404');
+  await button('Back').click();
+  await expect(tile(100)).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto('./#404');
+  await expect(list).toBeHidden();
+  await expect(button('Back')).toBeVisible();
+});

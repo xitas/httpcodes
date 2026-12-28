@@ -14,29 +14,90 @@
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Fetches all scripts at once. They still run in order, at the end of the page. -->
+  <link rel="preload" as="script" href="assets/js/data/1xx.js">
+  <link rel="preload" as="script" href="assets/js/data/2xx.js">
+  <link rel="preload" as="script" href="assets/js/data/3xx.js">
+  <link rel="preload" as="script" href="assets/js/data/4xx.js">
+  <link rel="preload" as="script" href="assets/js/data/5xx.js">
+  <link rel="preload" as="script" href="assets/js/data/unofficial.js">
+  <link rel="preload" as="script" href="assets/js/codes.js">
+  <link rel="preload" as="script" href="assets/js/favorites.js">
+  <link rel="preload" as="script" href="assets/js/entry.js">
+  <link rel="preload" as="script" href="assets/js/route.js">
+  <link rel="preload" as="script" href="assets/js/dom.js">
+  <link rel="preload" as="script" href="assets/js/lists.js">
+  <link rel="preload" as="script" href="assets/js/start-page.js">
+  <link rel="preload" as="script" href="assets/js/code-list.js">
+  <link rel="preload" as="script" href="assets/js/code-page.js">
+  <link rel="preload" as="script" href="assets/js/search.js">
+  <link rel="preload" as="script" href="assets/js/app.js">
   <!-- Loaded before the body so the saved theme applies before first paint. -->
   <script src="assets/js/settings.js"></script>
   <script src="assets/js/theme.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to the content</a>
+  <a class="skip-link" id="skip" href="#main">Skip to the content</a>
   <div class="app" id="app">
     <header class="site-header">
-      <div class="brand">
+      <a class="brand" href="#" aria-label="httpcodes, start page">
         <!-- A placeholder until the app has its own logo: a request and its response. The same drawing is in assets/icons/favicon.svg. -->
         <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 12h16M19.5 7.5 24 12l-4.5 4.5M24 21H8M12.5 16.5 8 21l4.5 4.5" class="logo-lines"/></svg>
-        <h1 class="site-title">httpcodes</h1>
+        <span class="site-title">httpcodes</span>
+      </a>
+      <div class="search" role="search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 15.5 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg>
+        <input type="search" id="search" aria-label="Search for a code, a name or a problem" placeholder="404, not found, too many requests" aria-keyshortcuts="/" aria-describedby="search-help" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200">
+        <kbd class="not-phone" aria-hidden="true">/</kbd>
+        <span class="sr-only" id="search-help">Results show as you type. Down goes to them, Enter opens the first one, Escape clears the field.</span>
       </div>
-      <div class="theme-switch" role="group" aria-label="Theme">
-        <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg></button>
-        <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5V4M12 20v2.5M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M1.5 12H4M20 12h2.5M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg></button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <div class="more" id="more-holder">
+        <button type="button" id="more" class="icon-button" aria-label="More actions" title="More actions" aria-expanded="false" aria-controls="more-menu">⋯</button>
+        <div id="more-menu" class="menu" hidden>
+          <div class="menu-item"><span aria-hidden="true">Theme</span>
+              <div class="theme-switch" role="group" aria-label="Theme">
+                <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg></button>
+                <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5V4M12 20v2.5M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M1.5 12H4M20 12h2.5M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg></button>
+                <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+              </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main id="main" tabindex="-1">
-      <p class="note">Coming soon</p>
+    <main id="main" tabindex="-1" data-view="start" data-searching="false">
+      <p class="notice" id="note" hidden></p>
+      <h1 id="start-title" tabindex="-1">HTTP status codes</h1>
+      <section class="results" id="results" aria-label="Search results" hidden>
+        <p class="results-count" id="results-count"></p>
+        <ul class="results-list" id="results-list" role="list"></ul>
+        <div id="results-nothing"></div>
+      </section>
+
+      <div class="start" id="start">
+        <nav class="jump phone-only" id="jump" aria-label="Categories"></nav>
+        <section class="group" id="start-favorites" aria-labelledby="start-favorites-title" hidden>
+          <h2 id="start-favorites-title">Favorites</h2>
+          <div id="start-favorites-list"></div>
+        </section>
+        <div id="groups"></div>
+      </div>
+
+      <nav class="list" id="list" aria-label="All codes">
+        <div class="filter-bar" id="filter-bar">
+          <div class="segmented filter" id="filter" role="radiogroup" aria-label="Category"></div>
+        </div>
+        <section id="list-favorites" aria-label="Favorites" hidden>
+          <p class="list-title" aria-hidden="true">Favorites</p>
+          <div id="list-favorites-list"></div>
+        </section>
+        <div id="list-codes"></div>
+      </nav>
+
+      <article class="code" id="code" aria-label="Status code"></article>
     </main>
+    <noscript><p class="notice">httpcodes needs JavaScript to show the codes. It sends nothing anywhere.</p></noscript>
+    <p class="sr-only" id="announce" role="status"></p>
   </div>
 
   <script src="assets/js/data/1xx.js"></script>
@@ -49,6 +110,12 @@
   <script src="assets/js/favorites.js"></script>
   <script src="assets/js/entry.js"></script>
   <script src="assets/js/route.js"></script>
+  <script src="assets/js/dom.js"></script>
+  <script src="assets/js/lists.js"></script>
+  <script src="assets/js/start-page.js"></script>
+  <script src="assets/js/code-list.js"></script>
+  <script src="assets/js/code-page.js"></script>
+  <script src="assets/js/search.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
