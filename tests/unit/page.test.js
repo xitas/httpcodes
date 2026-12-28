@@ -54,15 +54,21 @@ test('shared links have a title, a description and an address', () => {
   assert.ok(read('assets/js/route.js').includes(`START_TITLE = '${title}'`));
 });
 
-test('the page and the README have the same keyboard shortcuts, and the page has the version', () => {
+test('the page and the README have the same keyboard shortcuts', () => {
   const plain = (text) => text.replace(/<[^>]+>|`/g, '').trim();
   const inPage = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/g)].map(([, key, what]) => [plain(key), plain(what)]);
   const table = read('README.md').match(/## Keyboard[^]*?\| --- \| --- \|\r?\n([^]*?)\r?\n\r?\n/)[1];
   assert.deepEqual(table.split(/\r?\n/).map((row) => row.split('|').slice(1, 3).map(plain)), inPage);
   assert.ok(inPage.length > 3);
+});
+
+test('the version is the same everywhere', () => {
   const { version } = JSON.parse(read('package.json'));
-  assert.equal(JSON.parse(read('package-lock.json')).version, version);
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const lock = JSON.parse(read('package-lock.json'));
+  assert.deepEqual([lock.version, lock.packages[''].version], [version, version]);
   assert.ok(html.includes(`id="app-version">httpcodes ${version}<`));
+  assert.match(read('CHANGELOG.md').match(/^## .*$/m)[0], new RegExp(`^## ${version.replaceAll('.', '\\.')} — \\d{4}-\\d\\d-\\d\\d$`));
 });
 
 test('the page loads every script once', () => {

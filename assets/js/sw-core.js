@@ -4,7 +4,7 @@
 // page here, so it is tested in Node.
 const SwCore = (() => {
   // Written by tools/sw-version.js: do not edit by hand.
-  const VERSION = 'c5629820b5e7';
+  const VERSION = '9e24858ff625';
   const FILES = {
     'assets/css/style.css': 'sha256-N/MqfHov9RImOVcAYU4Z83dYJFUOCRLMH1yKNOVADpQ=',
     'assets/css/tokens.css': 'sha256-IGgw618o+GJhNOyY781hl/U2OSawO5ZwVcA86PkJ5Rk=',
@@ -39,7 +39,7 @@ const SwCore = (() => {
     'assets/js/settings.js': 'sha256-0oxG/iCUPOU0XdXQpsq8i06CtevuzQWi/akppaGumKw=',
     'assets/js/start-page.js': 'sha256-CrPiT9fUzZo1UJURm03cGXx8LQlMHvO0nk+TtV99lm8=',
     'assets/js/theme.js': 'sha256-QaALidqZTWvoFISwJpEq9vk8wzP2nHx6GwPcgMSoZ8Y=',
-    'index.html': 'sha256-35zgJjPVNaM12jjwNk5pq0MnfU514tB2e81xxLIm47I=',
+    'index.html': 'sha256-GMfqn7DEtB3ag6Z9PaMCc4bDX48zfzga6cpTClOR6Fg=',
     'manifest.webmanifest': 'sha256-4pDaTGL94Ur3J/G4JpEst67BLCqJwQhJnpih1cIYoMU=',
   };
   // End of what tools/sw-version.js writes.

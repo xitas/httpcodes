@@ -149,6 +149,8 @@ npx playwright install chromium firefox webkit
 
 **Time limits.** `npm test` stays under 15 seconds, each browser's suite on Windows under 2 minutes, `npm run test:slow` under 5 minutes, and each CI job under 5 minutes.
 
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ### Docker (Linux browsers)
 
 CI runs the browser tests in the official Playwright image. To run them the same way locally, use the image tag that matches the installed `@playwright/test` version. The second `-v` keeps the container's `node_modules` separate from yours.
@@ -177,6 +179,7 @@ docker run --rm --ipc=host -v "${PWD}:/work" -v /work/node_modules -w /work mcr.
 ├── manifest.webmanifest     # Installing: name, colors and icons
 ├── sw.js                    # Service worker: keeps the app's files for offline use
 ├── playwright.config.js     # The browser test projects
+├── CHANGELOG.md
 ├── assets/
 │   ├── css/tokens.css       # Every color, light and dark (shared with Text Diff and RegexLab)
 │   ├── css/style.css        # Styles
