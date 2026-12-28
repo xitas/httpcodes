@@ -14,6 +14,8 @@ const FILES = {
   Codes5xx: 'data/5xx.js',
   CodesUnofficial: 'data/unofficial.js',
   Codes: 'codes.js',
+  Questions: 'questions.js',
+  Chooser: 'chooser.js',
   Entry: 'entry.js',
   Favorites: 'favorites.js',
   Route: 'route.js',
@@ -34,7 +36,7 @@ const CONTENT = ['Codes1xx', 'Codes2xx', 'Codes3xx', 'Codes4xx', 'Codes5xx', 'Co
 const loadCodes = () => loadScripts(CONTENT).Codes;
 
 // The content with the modules that decide what the page shows.
-const loadPage = (window = {}) => loadScripts([...CONTENT, 'Settings', 'Favorites', 'Entry', 'Route'], { window });
+const loadPage = (window = {}) => loadScripts([...CONTENT, 'Settings', 'Favorites', 'Entry', 'Questions', 'Chooser', 'Route'], { window });
 
 function fakeStorage(initial = {}) {
   const items = new Map(Object.entries(initial));

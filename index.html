@@ -24,12 +24,15 @@
   <link rel="preload" as="script" href="assets/js/codes.js">
   <link rel="preload" as="script" href="assets/js/favorites.js">
   <link rel="preload" as="script" href="assets/js/entry.js">
+  <link rel="preload" as="script" href="assets/js/questions.js">
+  <link rel="preload" as="script" href="assets/js/chooser.js">
   <link rel="preload" as="script" href="assets/js/route.js">
   <link rel="preload" as="script" href="assets/js/dom.js">
   <link rel="preload" as="script" href="assets/js/lists.js">
   <link rel="preload" as="script" href="assets/js/start-page.js">
   <link rel="preload" as="script" href="assets/js/code-list.js">
   <link rel="preload" as="script" href="assets/js/code-page.js">
+  <link rel="preload" as="script" href="assets/js/choose-page.js">
   <link rel="preload" as="script" href="assets/js/search.js">
   <link rel="preload" as="script" href="assets/js/app.js">
   <!-- Loaded before the body so the saved theme applies before first paint. -->
@@ -51,9 +54,11 @@
         <kbd class="not-phone" aria-hidden="true">/</kbd>
         <span class="sr-only" id="search-help">Results show as you type. Down goes to them, Enter opens the first one, Escape clears the field.</span>
       </div>
+      <a class="button only-wide" href="#choose" data-place="header">Which code should I return?</a>
       <div class="more" id="more-holder">
         <button type="button" id="more" class="icon-button" aria-label="More actions" title="More actions" aria-expanded="false" aria-controls="more-menu">⋯</button>
         <div id="more-menu" class="menu" hidden>
+          <a class="menu-item not-wide" href="#choose" data-place="menu">Which code should I return?</a>
           <div class="menu-item"><span aria-hidden="true">Theme</span>
               <div class="theme-switch" role="group" aria-label="Theme">
                 <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg></button>
@@ -78,6 +83,7 @@
       </section>
 
       <div class="start" id="start">
+        <p class="choose-link not-wide"><a class="button" href="#choose" data-place="start-choose">Which code should I return?</a></p>
         <nav class="jump phone-only" id="jump" aria-label="Categories"></nav>
         <section class="group" id="start-favorites" aria-labelledby="start-favorites-title" hidden>
           <h2 id="start-favorites-title">Favorites</h2>
@@ -112,12 +118,15 @@
   <script src="assets/js/codes.js"></script>
   <script src="assets/js/favorites.js"></script>
   <script src="assets/js/entry.js"></script>
+  <script src="assets/js/questions.js"></script>
+  <script src="assets/js/chooser.js"></script>
   <script src="assets/js/route.js"></script>
   <script src="assets/js/dom.js"></script>
   <script src="assets/js/lists.js"></script>
   <script src="assets/js/start-page.js"></script>
   <script src="assets/js/code-list.js"></script>
   <script src="assets/js/code-page.js"></script>
+  <script src="assets/js/choose-page.js"></script>
   <script src="assets/js/search.js"></script>
   <script src="assets/js/app.js"></script>
 </body>

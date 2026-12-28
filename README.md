@@ -6,12 +6,13 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 
 - **Search** by code, name or problem ("not logged in"), also with small typing errors. On wide screens, the results stay next to the open code.
 - **One page per code:** what it means, when to use it, common causes, how to fix it for callers and for operators, a raw HTTP example, the headers that matter, retrying, caching, easily confused codes and the source.
+- **Which code should I return?** A few questions about what happened in your API lead to one code, with the reason and the codes that are easily taken instead. Every answer has its own link.
 - **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
 - **Favorites**, and copying a code, its link or its example.
-- **Links:** `#404` opens a code, `#4xx` a category and `#unofficial` the unofficial codes.
+- **Links:** `#404` opens a code, `#4xx` a category, `#unofficial` the unofficial codes and `#choose` the questions.
 - Light and dark themes, and a layout for phones.
 
-Planned: "Which code should I return?", a guide to choosing the right one, and offline use.
+Planned: offline use.
 
 ## Keyboard
 
@@ -37,7 +38,7 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the search and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
 | `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, favorites, copying and phones, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |

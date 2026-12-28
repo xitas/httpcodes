@@ -85,7 +85,8 @@ const App = (() => {
   const wide = window.matchMedia('(min-width: 60rem)');
 
   const newId = () => `${Date.now()}-${Math.random()}`;
-  const linkTo = ({ code, place }) => document.querySelector(`.app [data-place="${place}"][data-code="${code}"]`);
+  // A link is found again by its address and by the list that it is in.
+  const linkTo = ({ href, place }) => [...document.querySelectorAll('.app [data-place]')].find((link) => link.dataset.place === place && link.getAttribute('href') === href);
 
   function takeLook(focus = null) {
     return {
@@ -107,14 +108,19 @@ const App = (() => {
 
   // Shows the current address. `look` is how the page was when it was left.
   function render({ look = null, isFirst = false } = {}) {
+    const wasChoosing = route.view === 'choose';
     route = Route.parse(window.location.hash);
     const { view, code, group, note } = route;
     document.title = Route.title(route);
     $('main').dataset.view = view === 'start' ? 'start' : 'code';
-    $('note').hidden = !note;
-    $('note').textContent = note ?? '';
+    // The other pages show a note themselves.
+    const startNote = view === 'start' ? note : null;
+    $('note').hidden = !startNote;
+    $('note').textContent = startNote ?? '';
+    $('code').setAttribute('aria-label', view === 'choose' ? ChoosePage.TITLE : 'Status code');
     if (view === 'code') CodePage.show(code, pageActions);
     else if (view === 'missing') CodePage.showMissing(code, pageActions);
+    else if (view === 'choose') ChoosePage.show(route, pageActions);
     else $('code').replaceChildren();
     if (view === 'start') StartPage.openUnofficial(look?.isOpen ?? group === 'unofficial');
     // On wide screens, the results stay next to a code that is one of them.
@@ -127,7 +133,9 @@ const App = (() => {
     if (look) $('results').scrollTop = look.resultsScroll;
     else Search.reveal();
 
-    const heading = view === 'start' ? (group ? StartPage.heading(group) : $('start-title')) : $('code-title');
+    // From question to question, the focus goes to the next one.
+    const title = view === 'choose' && wasChoosing && !note ? 'choose-step' : 'code-title';
+    const heading = view === 'start' ? (group ? StartPage.heading(group) : $('start-title')) : $(title);
     const link = look?.focus ? linkTo(look.focus) : null;
     const target = link?.checkVisibility?.() === false ? null : link;
     if (!isFirst) (target ?? heading).focus({ preventScroll: true });
@@ -139,6 +147,7 @@ const App = (() => {
 
   // Opens an address of this page. `focus` is the link that was used.
   function go(hash, focus = null) {
+    openMenu(false);
     leave(focus);
     const isSame = window.location.hash === hash;
     // Moving between the groups of the start page is no new page.
@@ -179,8 +188,9 @@ const App = (() => {
       $('main').focus();
       return;
     }
-    const { code, place } = link.dataset;
-    go(link.getAttribute('href'), code ? { code, place } : null);
+    const href = link.getAttribute('href');
+    const { place } = link.dataset;
+    go(href, place ? { href, place } : null);
   });
 
   // ===== Favorites =====
@@ -209,7 +219,7 @@ const App = (() => {
   StartPage.create();
   CodeList.create();
   Search.create({
-    onOpen: (code, place) => go(`#${code}`, { code, place }),
+    onOpen: (code, place) => go(`#${code}`, { href: `#${code}`, place }),
     onSearch: (text) => {
       $('main').dataset.searching = String(text !== '');
       $('main').dataset.kept = 'false';

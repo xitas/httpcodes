@@ -34,6 +34,20 @@ const Lists = (() => {
   const list = (codes, place, name) => make('ul', { class: name, role: 'list' }, ...items(codes, place));
   const result = (entry) => make('li', {}, link(entry, 'results', ' ', make('span', { class: 'code-short' }, entry.short)));
 
+  // Codes that are mixed up with one code, each with the difference.
+  const related = (others) =>
+    make(
+      'ul',
+      { class: 'related', role: 'list' },
+      ...others.map(({ entry, difference }) => make('li', {}, make('a', { href: `#${entry.code}`, 'data-place': 'related' }, `${entry.code} ${entry.name}`), ' ', badge(entry), make('p', {}, difference))),
+    );
+
+  function backButton(onBack) {
+    const button = make('button', { type: 'button', class: 'button ghost back', 'aria-label': 'Back' }, Dom.icon('back'), make('span', { class: 'label' }, 'Back'));
+    button.addEventListener('click', onBack);
+    return button;
+  }
+
   // Scrolls a list, not the page, to the open code, and only if it is out of
   // view. `head` stays at the top of the list and covers what is below it.
   function reveal(box, head) {
@@ -44,5 +58,5 @@ const Lists = (() => {
     if (top < start + head.offsetHeight || bottom > end) box.scrollTop += top - start - (room - height) / 2;
   }
 
-  return { GROUPS, badge, list, result, reveal };
+  return { GROUPS, badge, list, result, related, backButton, reveal };
 })();
