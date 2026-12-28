@@ -212,6 +212,8 @@ Content-Length: 107
       [408, '408 means that the client was too slow to send its request; 504 means that a server behind the proxy was too slow to answer.'],
       [502, '502 means that a bad answer came from behind the proxy; 504 means that none came in time.'],
       [503, '503 says “not now”, usually at once; 504 comes after a long wait for another server.'],
+      [460, '460 means that the client lost patience; 504 means that the load balancer or proxy did.'],
+      [499, '499 means that the client lost patience; 504 means that the proxy did.'],
     ],
   },
   {
@@ -247,7 +249,10 @@ Content-Length: 67
     cacheable: false,
     caching: 'No, not without explicit headers.',
     retry: 'Only with another version of HTTP.',
-    confused: [[426, '426 invites the client to change to a protocol that it names; 505 only says that this version does not work.']],
+    confused: [
+      [426, '426 invites the client to change to a protocol that it names; 505 only says that this version does not work.'],
+      [464, '464 is used by AWS when a protocol does not fit the servers behind its load balancer; 505 is the official code for an HTTP version that a server does not support.'],
+    ],
   },
   {
     code: 506,

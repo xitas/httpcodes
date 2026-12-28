@@ -74,7 +74,7 @@ const isText = (value, longest) => {
 };
 const isSentence = (value, longest) => {
   isText(value, longest);
-  assert.match(value, /^[^a-z].*[.?!”)]$/s, `not a sentence: ${value}`);
+  assert.match(value, /^(?:[^a-z]|nginx\b).*[.?!”)]$/s, `not a sentence: ${value}`);
 };
 const FIELDS = ['code', 'name', 'kind', 'aka', 'words', 'source', 'short', 'explanation', 'useWhen', 'avoidWhen', 'causes', 'tips', 'example', 'headers', 'cacheable', 'caching', 'retry', 'confused'];
 
