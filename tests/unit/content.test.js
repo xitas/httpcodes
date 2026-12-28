@@ -81,7 +81,7 @@ const FIELDS = ['code', 'name', 'kind', 'aka', 'words', 'source', 'short', 'expl
 
 test('every field is there, with a length that fits', () => {
   each(all, (entry) => {
-    const optional = ['common', ...(entry.kind === 'unofficial' ? ['usedBy', 'sends'] : [])];
+    const optional = ['common', 'sends', ...(entry.kind === 'unofficial' ? ['usedBy'] : [])];
     for (const field of FIELDS) assert.ok(field in entry, `${field} is missing`);
     for (const field of Object.keys(entry)) assert.ok(FIELDS.includes(field) || optional.includes(field), `${field} is unknown`);
 
