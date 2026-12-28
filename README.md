@@ -11,7 +11,7 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 - **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
 - **Favorites**, and copying a code, its link or its example.
 - **Links:** `#404` opens a code, `#4xx` a category, `#unofficial` the unofficial codes, `#choose` the questions and `#compare/401-403` a comparison.
-- **Offline use** after the first visit.
+- **Offline use** after the first visit, and installing as an app.
 - Light and dark themes, and a layout for phones.
 
 ## Keyboard
@@ -23,9 +23,11 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 | `Enter` | Opens the result, or the best one from the search field |
 | `Escape` | Clears the search |
 
-## Offline use
+## Offline use and installing
 
 After the first visit, everything works without a network, also when you open an address such as `#404` directly. The browser saves only the app's own files for this. A new version waits until you press **Reload** in the bar at the bottom, and you stay on the same page. Opened from a file on disk, the page works the same, but without this.
+
+To install httpcodes as an app, choose **Install app** in the ⋯ menu, which is there when the browser offers it. On iPhone and iPad, tap Share, then Add to Home Screen.
 
 ## Privacy
 
@@ -44,9 +46,9 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the icons, the offline files, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the icons, the manifest, the offline files, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
-| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones and offline use, over a local server and from `file://` |
+| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones, offline use and installing, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |

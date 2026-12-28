@@ -20,7 +20,7 @@ function listFiles(root) {
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
     .filter((name) => !NOT_SAVED.includes(name));
-  return ['index.html', ...assets].sort();
+  return ['index.html', 'manifest.webmanifest', ...assets].sort();
 }
 
 const hash = (bytes, encoding) => crypto.createHash('sha256').update(bytes).digest(encoding);

@@ -1,13 +1,15 @@
 'use strict';
 
-// Offline use: the service worker, and the bar that offers a new version. app.js
-// loads this file when the page is complete.
+// Offline use and installing: the service worker, the bar that offers a new
+// version, the manifest and "Install app". app.js loads this file when the page is
+// complete.
 const Pwa = (() => {
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
-  // nodes: { updateBar, updateReload }. onUpdate() is called when a new version
-  // is ready, and onReload() before the page is loaded again for it.
-  function create(nodes, { onUpdate, onReload }) {
+  // nodes: { updateBar, updateReload, installItem }. onUpdate() is called when a
+  // new version is ready, onReload() before the page is loaded again for it, and
+  // onInstall() when "Install app" was pressed.
+  function create(nodes, { onUpdate, onReload, onInstall }) {
     const { protocol, hostname } = window.location;
     // Browsers have it only where nobody can change the files on the way.
     const { serviceWorker } = window.navigator;
@@ -46,6 +48,32 @@ const Pwa = (() => {
     });
     // Without a service worker only the offline use is missing.
     serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(watch).catch(() => {});
+
+    // ===== Installing =====
+
+    let installEvent = null;
+    function offerInstall(event) {
+      installEvent = event;
+      nodes.installItem.hidden = !event;
+    }
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault(); // The menu has it, so no bar of the browser.
+      offerInstall(event);
+    });
+    window.addEventListener('appinstalled', () => offerInstall(null));
+    nodes.installItem.addEventListener('click', () => {
+      const event = installEvent;
+      // The browser allows one answer for each event, and may send another.
+      offerInstall(null);
+      onInstall();
+      event.prompt();
+    });
+
+    // Not in the page itself, because browsers refuse it from a file on disk.
+    const manifest = document.createElement('link');
+    manifest.rel = 'manifest';
+    manifest.href = 'manifest.webmanifest';
+    document.head.append(manifest);
   }
 
   return { create };

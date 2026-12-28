@@ -265,8 +265,15 @@ const App = (() => {
     script.src = 'assets/js/pwa.js';
     script.addEventListener('load', () =>
       Pwa.create(
-        { updateBar: $('update-bar'), updateReload: $('update-reload') },
-        { onUpdate: () => Dom.announce('A new version is ready'), onReload: keepLook },
+        { updateBar: $('update-bar'), updateReload: $('update-reload'), installItem: $('install') },
+        {
+          onUpdate: () => Dom.announce('A new version is ready'),
+          onReload: keepLook,
+          onInstall() {
+            openMenu(false);
+            $('more').focus();
+          },
+        },
       ),
     );
     document.body.append(script);

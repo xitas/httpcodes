@@ -6,7 +6,7 @@ const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const { createServer, listen } = require('../../tools/serve.js');
 const { compute, write } = require('../../tools/sw-version.js');
-const { DESKTOP, parts } = require('./helpers.js');
+const { DESKTOP, parts, checkPhone } = require('./helpers.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 
@@ -15,7 +15,7 @@ test.use({ serviceWorkers: 'allow' });
 test('works offline after one visit, and a new version waits for Reload', async ({ page }) => {
   // A copy of the app, to publish a new version of.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'httpcodes-site-'));
-  for (const name of ['index.html', 'sw.js', 'assets']) fs.cpSync(path.join(ROOT, name), path.join(root, name), { recursive: true });
+  for (const name of ['index.html', 'manifest.webmanifest', 'sw.js', 'assets']) fs.cpSync(path.join(ROOT, name), path.join(root, name), { recursive: true });
   const server = createServer(root);
   const url = await listen(server);
   // Without a server, no request can succeed, whatever the browser means by "offline".
@@ -126,4 +126,51 @@ test('works offline after one visit, and a new version waits for Reload', async 
     disconnect();
     fs.rmSync(root, { recursive: true });
   }
+});
+
+test('offers to install, and stays clear of the notch', async ({ page, context, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { button } = parts(page);
+  const install = button('Install app');
+  await page.goto('./#404');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.webmanifest');
+  // A browser offers it only to a person, so the test makes the offer itself.
+  const offer = () =>
+    page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      event.prompt = () => (window.prompted = (window.prompted ?? 0) + 1);
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+  await button('More actions').click();
+  await expect(install).toBeHidden();
+  expect(await offer()).toBe(true);
+  await expect(install).toBeVisible();
+  await checkPhone(page);
+  await install.click();
+  expect(await page.evaluate(() => window.prompted)).toBe(1);
+  await expect(button('More actions')).toBeFocused();
+  await offer();
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await button('More actions').click();
+  await expect(install).toBeHidden();
+  await page.keyboard.press('Escape');
+
+  // Only Chromium can pretend to have a notch.
+  if (browserName !== 'chromium') return;
+  const [top, bottom] = [47, 34];
+  const devtools = await context.newCDPSession(page);
+  await devtools.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
+  await page.locator('#update-bar').evaluate((bar) => (bar.hidden = false));
+  for (const scroll of [0, 1e6]) {
+    await page.evaluate((y) => window.scrollTo(0, y), scroll);
+    const boxOf = (locator) => locator.boundingBox();
+    const [field, back, reload] = await Promise.all([page.locator('#search'), button('Back'), button('Reload')].map(boxOf));
+    expect(field.y).toBeGreaterThanOrEqual(top);
+    expect(back.y).toBeGreaterThan(field.y + field.height);
+    expect(reload.y + reload.height).toBeLessThanOrEqual(844 - bottom);
+  }
+  const source = await page.getByRole('region', { name: 'Source' }).boundingBox();
+  const bar = await page.locator('#update-bar').boundingBox();
+  expect(source.y + source.height).toBeLessThanOrEqual(bar.y);
 });

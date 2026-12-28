@@ -27,18 +27,19 @@ body {
 }
 
 .app {
-  --header-height: 4.125rem;
+  /* Clear of a notch and of the bar at the bottom of the screen. */
+  --header-height: calc(4.125rem + env(safe-area-inset-top));
   --bar-height: 0rem;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  /* Clear of a notch and of the bar at the bottom of the screen. */
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .app:has(> .update-bar:not([hidden])) {
-  --bar-height: 3.25rem;
+  --bar-height: calc(3.25rem + env(safe-area-inset-bottom));
+  padding-bottom: 0;
 }
 
 main {
@@ -110,7 +111,7 @@ a {
 }
 
 .skip-link:focus {
-  top: 1rem;
+  top: calc(1rem + env(safe-area-inset-top));
 }
 
 .note {
@@ -129,7 +130,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 1.25rem;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0.75rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -316,14 +317,16 @@ a {
   cursor: default;
 }
 
-a.menu-item {
+:is(a, button).menu-item {
+  background: transparent;
   color: var(--text);
+  border: 0;
   border-radius: 0.5rem;
   text-decoration: none;
   cursor: pointer;
 }
 
-a.menu-item:hover {
+:is(a, button).menu-item:hover {
   background: var(--button-hover);
 }
 
@@ -347,7 +350,7 @@ a.menu-item:hover {
   justify-content: center;
   gap: 0.75rem;
   min-height: var(--bar-height);
-  padding: 0 1.25rem;
+  padding: 0 1.25rem env(safe-area-inset-bottom);
   background: var(--panel);
   border-top: 1px solid var(--control-border);
 }
@@ -1044,7 +1047,7 @@ a.menu-item:hover {
     grid-row: 1;
     height: calc(100vh - var(--header-height) - var(--bar-height));
     height: calc(100dvh - var(--header-height) - var(--bar-height));
-    padding: 1.25rem 0.75rem 1.25rem 0.25rem;
+    padding: 1.25rem 0.75rem calc(1.25rem + env(safe-area-inset-bottom)) 0.25rem;
     overflow-y: auto;
     border-right: 1px solid var(--line);
   }
@@ -1208,7 +1211,7 @@ a.menu-item:hover {
 
   .site-header {
     gap: 0.5rem;
-    padding: 0.5rem 0.875rem;
+    padding: calc(0.5rem + env(safe-area-inset-top)) 0.875rem 0.5rem;
   }
 
   .brand {
