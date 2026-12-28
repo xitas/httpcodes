@@ -105,6 +105,7 @@ const SEARCHES = [
   ['see other', 303],
   ['http version not supported', 505],
   ['I\'m a teapot', 418],
+  ['unused', 306],
   ['I’m a teapot', 418],
   ['im a teapot', 418],
   // Older and other names

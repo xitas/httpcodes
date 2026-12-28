@@ -23,8 +23,9 @@ const Entry = (() => {
   }
 
   // Where a code comes from and whether clients see it: a list of sentences.
-  function remarks({ usedBy, unnamed, sends }) {
+  function remarks({ officialName, usedBy, unnamed, sends }) {
     const list = [];
+    if (officialName) list.push(`The official list calls it “${officialName}”.`);
     if (usedBy) list.push(`Used by: ${usedBy}.`);
     if (unnamed) list.push('No official name: the one here only describes it.');
     if (sends === null) list.push('Clients never receive this number.');
@@ -32,24 +33,27 @@ const Entry = (() => {
     return list;
   }
 
-  // The sections that have content, in the order of the page.
+  // The sections that have content, in the order of the page: first those of the
+  // main column, then those that wide screens show next to it.
   function sections(entry, related) {
     const { explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, aka } = entry;
-    return Object.entries({
+    const filled = (parts) => Object.keys(parts).filter((name) => parts[name]);
+    const main = filled({
       meaning: explanation.length,
       use: useWhen.length + avoidWhen.length,
       never: neverSend,
       causes: causes.length,
       fix: tips.client.length + tips.server.length,
-      example: example.request,
-      headers: headers.length,
       again: true,
+    });
+    const side = filled({
+      example: example.request,
       confused: related.length,
+      headers: headers.length,
       aka: aka.length,
       source: true,
-    })
-      .filter(([, content]) => content)
-      .map(([name]) => name);
+    });
+    return { main, side };
   }
 
   return { badge, copyText, exampleText, facts, remarks, sections };

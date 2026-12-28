@@ -9,10 +9,10 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'screenshots', 'content.md');
 
-function loadCodes() {
-  const names = ['data/1xx.js', 'data/2xx.js', 'data/3xx.js', 'data/4xx.js', 'data/5xx.js', 'data/unofficial.js', 'codes.js'];
+function loadContent() {
+  const names = ['data/1xx.js', 'data/2xx.js', 'data/3xx.js', 'data/4xx.js', 'data/5xx.js', 'data/unofficial.js', 'codes.js', 'questions.js'];
   const source = names.map((name) => fs.readFileSync(path.join(ROOT, 'assets', 'js', name), 'utf8')).join('\n');
-  return new Function(`${source}\nreturn Codes;`)();
+  return new Function(`${source}\nreturn { Codes, Questions };`)();
 }
 
 // Keeps characters that Markdown or HTML would read as markup.
@@ -22,8 +22,9 @@ const block = (text) => ['```http', text, '```', ''];
 const quoted = (texts) => texts.map((text) => `“${plain(text)}”`).join(', ');
 
 function describe(entry, related) {
-  const { code, name, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, caching, retry } = entry;
+  const { code, name, officialName, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, caching, retry } = entry;
   const facts = [`Kind: ${kind}${common ? ', common' : ''}`];
+  if (officialName) facts.push(`In the official list: ${plain(officialName)}`);
   if (unnamed) facts.push('No official name: the name here only describes it');
   if (usedBy) facts.push(`Used by: ${plain(usedBy)}`);
   if (sends !== undefined) facts.push(sends === null ? 'No answer reaches the client' : `The client gets ${sends}`);
@@ -57,7 +58,19 @@ function describe(entry, related) {
   ];
 }
 
-function toMarkdown(Codes) {
+// The questions of "Which code should I return?", as nested lists.
+function outline({ question, answers }, depth = 0) {
+  const indent = '  '.repeat(depth);
+  return [
+    `${indent}- **${plain(question)}**`,
+    ...answers.flatMap((answer) => [
+      `${indent}  - ${plain(answer.text)}${answer.hint ? ` (${plain(answer.hint)})` : ''}${answer.answers ? '' : `: **${answer.code}.** ${plain(answer.why)}`}`,
+      ...(answer.answers ? outline(answer, depth + 2) : []),
+    ]),
+  ];
+}
+
+function toMarkdown({ Codes, Questions }) {
   const official = Codes.all.filter(({ kind }) => kind !== 'unofficial');
   const unofficial = Codes.all.filter(({ kind }) => kind === 'unofficial');
   const chapters = [...Codes.categories.map(({ id, name }) => [`${id} ${name}`, official.filter(({ category }) => category === id)]), ['Unofficial', unofficial]];
@@ -73,13 +86,14 @@ function toMarkdown(Codes) {
     if (reason) lines.push(`- ${plain(text)} ${plain(reason)}`);
   }
   lines.push(`- Any other number, for example: ${plain(Codes.missing(471).text)}`, `- Outside the range, for example: ${plain(Codes.missing(600).text)}`);
+  lines.push('', '## Which code should I return?', '', ...outline(Questions));
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
 module.exports = { toMarkdown };
 
 if (require.main === module) {
-  const markdown = toMarkdown(loadCodes());
+  const markdown = toMarkdown(loadContent());
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.writeFileSync(FILE, markdown);
   console.log(`Saved ${path.relative(ROOT, FILE)}: ${markdown.split(/\s+/).length} words.`);

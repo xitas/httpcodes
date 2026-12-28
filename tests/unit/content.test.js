@@ -73,9 +73,10 @@ test('each file has the codes of one category, in order', () => {
 });
 
 test('official codes have the name, reference and state of the official list', () => {
-  each(official, ({ code, name, kind, source }) => {
+  each(official, ({ code, name, officialName = name, kind, source }) => {
     const { name: listed, reference } = registry.codes.find((entry) => entry.code === code);
-    assert.equal(name, listed.replace(NOTES, ''));
+    assert.equal(officialName, listed.replace(NOTES, ''));
+    assert.ok(name !== '(Unused)' || code === 306, 'has a name that people know');
     const document = reference.split(/, Section |; /)[0];
     assert.equal(source.document, document);
     const section = reference.match(/, Section ([\d.]+)/)?.[1];
@@ -107,7 +108,7 @@ const NEVER_SEND = [305, 306, 419, 430, 440, 449, 460, 463, 464, 494, 495, 496, 
 
 test('every field is there, with a length that fits', () => {
   each(all, (entry) => {
-    const optional = ['common', 'sends', 'neverSend', ...(entry.kind === 'unofficial' ? ['usedBy', 'unnamed'] : [])];
+    const optional = ['common', 'sends', 'neverSend', ...(entry.kind === 'unused' ? ['officialName'] : []), ...(entry.kind === 'unofficial' ? ['usedBy', 'unnamed'] : [])];
     for (const field of FIELDS) assert.ok(field in entry, `${field} is missing`);
     for (const field of Object.keys(entry)) assert.ok(FIELDS.includes(field) || optional.includes(field), `${field} is unknown`);
 
@@ -220,7 +221,7 @@ test('the status line has the code and its name', () => {
     // Interim responses may come first, except where one of them is the subject.
     const { code: sent, reason } = code < 200 ? responses[0] : responses.at(-1);
     assert.equal(sent, sends);
-    if (kind === 'unused') assert.ok(aka.includes(reason));
+    if (kind === 'unused') assert.ok([name, ...aka].includes(reason));
     else if (sends !== code) assert.ok(example.note, 'says why the code is another');
     else assert.ok(reason === name || (kind === 'unofficial' && reason === ''), reason);
     const known = new Map(registry.codes.map((entry) => [entry.code, entry.name.replace(NOTES, '')]));

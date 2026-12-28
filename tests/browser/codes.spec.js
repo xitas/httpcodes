@@ -2,31 +2,11 @@
 
 const { test, expect } = require('@playwright/test');
 const { loadCodes } = require('../unit/helpers.js');
+const { DESKTOP, PHONES, parts, catchCopies, lastCopy, checkPhone } = require('./helpers.js');
 
 const Codes = loadCodes();
-const DESKTOP = { width: 1280, height: 800 };
-
-// What the tests need of the page, by the names a person sees.
-const parts = (page) => ({
-  search: page.getByLabel('Search for a code, a name or a problem'),
-  title: page.locator('#code-title'),
-  tile: (code) => page.locator(`#groups [data-code="${code}"]`),
-  list: page.getByRole('navigation', { name: 'All codes' }),
-  row: (code) => page.locator(`#list-codes [data-code="${code}"]`),
-  results: page.locator('#results-list .code-link'),
-  announced: page.locator('#announce'),
-  button: (name) => page.getByRole('button', { name, exact: true }),
-});
 
 const scrollOf = (page) => page.evaluate(() => Math.round(window.scrollY));
-
-// The clipboard itself is not open to tests in every browser.
-const catchCopies = (page) =>
-  page.addInitScript(() => {
-    window.copied = [];
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => void window.copied.push(text) } });
-  });
-const lastCopy = (page) => page.evaluate(() => window.copied.at(-1));
 
 test('from the start page to a code and back, with scroll and focus', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
@@ -298,6 +278,46 @@ test('Escape closes the open menu first, and only then clears the search', async
   await expect(title).toHaveText('504 Gateway Timeout');
 });
 
+test('wide windows show a code in two columns, and long lines scroll in their box', async ({ page }) => {
+  const { title } = parts(page);
+  const names = ['What it means', 'When to use it', 'Common causes', 'How to fix it', 'Retrying and caching', 'Example', 'Easily confused with', 'Headers that matter', 'Source'];
+  const headings = page.locator('#code h2');
+  const boxOf = (name) => page.getByRole('region', { name, exact: true }).boundingBox();
+  const isTooWide = () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('./#401');
+  await expect(headings).toHaveText(names);
+  const [meaning, retrying, example] = await Promise.all(['What it means', 'Retrying and caching', 'Example'].map(boxOf));
+  expect(example.y).toBe(meaning.y);
+  expect(example.x).toBeGreaterThan(meaning.x + meaning.width);
+  expect(retrying.x).toBe(meaning.x);
+  const [use, avoid] = await Promise.all(['Use it when', 'Don’t use it when'].map((name) => page.getByRole('heading', { name, exact: true }).boundingBox()));
+  expect(avoid.x).toBe(use.x);
+  expect(avoid.y).toBeGreaterThan(use.y);
+  const size = (part) => title.locator(part).evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+  expect(await size('.title-number')).toBeGreaterThan(1.4 * (await size('.title-name')));
+
+  // Below that width, and on phones: one column in the same order.
+  for (const width of [1100, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => (await boxOf('Example')).x).toBe((await boxOf('What it means')).x);
+    expect((await boxOf('Example')).y).toBeGreaterThan((await boxOf('Retrying and caching')).y);
+    expect(await isTooWide()).toBe(false);
+  }
+
+  // At 320 px, the lines of this example are longer than their box.
+  const response = page.getByRole('group', { name: 'Response', exact: true });
+  await expect(response).toHaveAttribute('tabindex', '0');
+  await response.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => response.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+
+  await page.goto('./#418');
+  await expect(title).toHaveText('418 I\'m a teapot');
+  await expect(page.getByText('The official list calls it “(Unused)”.')).toBeVisible();
+});
+
 test('the filter shows one category and lets go for a code outside it', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   const { title, row } = parts(page);
@@ -408,27 +428,9 @@ test('every code opens without an error or an empty section', async ({ page }) =
   expect(problems).toEqual([]);
 });
 
-// Every control that can be seen has room for a finger, and nothing is wider
-// than the screen.
-async function checkPhone(page) {
-  const problems = await page.evaluate(() => {
-    const list = [];
-    const { scrollWidth, clientWidth } = document.documentElement;
-    if (scrollWidth > clientWidth) list.push(`${scrollWidth - clientWidth} px too wide`);
-    for (const node of document.querySelectorAll('button, a, summary, input, .segmented span')) {
-      if (!node.checkVisibility() || node.closest('.skip-link, .sr-only') || node.type === 'radio') continue;
-      const { width, height } = node.getBoundingClientRect();
-      if (Math.min(width, height) < 43.9) list.push(`${node.localName} “${node.textContent.slice(0, 20)}” is ${Math.round(width)} × ${Math.round(height)}`);
-    }
-    if (parseFloat(getComputedStyle(document.getElementById('search')).fontSize) < 16) list.push('small field');
-    return list;
-  });
-  expect(problems).toEqual([]);
-}
-
 test('phones: one list, category buttons, and a page with its own back button', async ({ page }) => {
   const { tile, title, button, search, results, list } = parts(page);
-  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+  for (const size of PHONES) {
     await page.setViewportSize(size);
     await page.goto('./');
     await expect(tile(100)).toBeVisible();

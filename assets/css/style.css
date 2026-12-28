@@ -57,6 +57,7 @@ h2,
 h3,
 p,
 ul,
+ol,
 dl,
 dd,
 figure,
@@ -310,6 +311,17 @@ a {
   cursor: default;
 }
 
+a.menu-item {
+  color: var(--text);
+  border-radius: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.menu-item:hover {
+  background: var(--button-hover);
+}
+
 .notice {
   max-width: 37rem;
   margin-bottom: 1rem;
@@ -328,6 +340,7 @@ a {
   align-items: center;
   max-width: 36rem;
   min-width: 0;
+  margin: 0 auto;
 }
 
 .search .icon {
@@ -662,7 +675,10 @@ a {
 }
 
 .title-number {
+  margin-right: 0.125em;
+  font-size: 1.6em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .lead {
@@ -714,7 +730,17 @@ a {
   font-weight: 600;
 }
 
+/* The parts of a code: one column, or two next to each other. */
+.code-columns,
+.code-columns > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+
 .part {
+  min-width: 0;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
@@ -769,8 +795,7 @@ a {
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-x: auto;
 }
 
 .message code {
@@ -806,7 +831,160 @@ a {
   margin: 0 !important;
 }
 
-.related a {
+.related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-bottom: 0.25rem;
+}
+
+.related-head a:not(.button) {
+  font-weight: 600;
+}
+
+/* ===== Which code should I return? ===== */
+.code-head > h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.code > .notice {
+  margin: 0;
+}
+
+.choose-link {
+  margin-bottom: 0.75rem;
+}
+
+.trail,
+.step {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 45rem;
+}
+
+.trail ol {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.trail li,
+.answers li {
+  max-width: none;
+}
+
+.answered,
+.answer {
+  display: block;
+  color: var(--text);
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.answered {
+  padding: 0.375rem 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.answered-question,
+.answer-hint {
+  color: var(--text-muted);
+}
+
+.answered-text {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.step h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.answers {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.answer {
+  padding: 0.75rem 1rem;
+  background: var(--button-bg);
+  border: 1px solid var(--control-border);
+  font-size: 1.0625rem;
+}
+
+.answer:hover,
+.answered:hover {
+  background: var(--button-hover);
+}
+
+.answer-hint {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.step .lead {
+  margin: 0;
+}
+
+.choose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.step .part {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.step .part h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+}
+
+/* ===== Two codes next to each other ===== */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+}
+
+.pair select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.pair dt {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair dd p + p {
+  margin-top: 0.375rem;
+}
+
+.never {
   font-weight: 600;
 }
 
@@ -819,6 +997,10 @@ a {
 
 /* The list has its own place and scrolls on its own. */
 @media (min-width: 60rem) {
+  .not-wide {
+    display: none !important;
+  }
+
   main[data-view="code"] {
     display: grid;
     grid-template-columns: 21rem minmax(0, 1fr);
@@ -870,8 +1052,28 @@ a {
   }
 }
 
+/* Room for the parts in two columns, next to the list. */
+@media (min-width: 75rem) {
+  .code {
+    max-width: none;
+  }
+
+  .code-columns:not(.single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* No list: the actions are above the code, and results take its place. */
 @media not all and (min-width: 60rem) {
+  .only-wide {
+    display: none !important;
+  }
+
   [data-view="code"][data-searching="true"][data-kept="false"] > #start-title {
     display: block;
   }
@@ -1020,6 +1222,9 @@ a {
   .button,
   .button.small,
   .icon-button,
+  .menu-item,
+  .answered,
+  .pair select,
   .segmented span,
   .group summary {
     min-width: 2.75rem;
@@ -1111,7 +1316,9 @@ a {
     padding: 0.625rem 0.25rem;
   }
 
-  .code {
+  .code,
+  .code-columns,
+  .code-columns > div {
     gap: 0.875rem;
   }
 
@@ -1128,7 +1335,8 @@ a {
     display: none;
   }
 
-  .code-title h1 {
+  .code-title h1,
+  .code-head > h1 {
     font-size: 1.5rem;
   }
 
@@ -1144,8 +1352,13 @@ a {
     width: 100%;
   }
 
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* Links that stand alone have room for a finger. */
-  .related li > a,
+  .related-head a,
+  .pair dt a,
   .part p > a {
     display: inline-flex;
     align-items: center;

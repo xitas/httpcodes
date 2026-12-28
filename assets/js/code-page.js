@@ -11,7 +11,6 @@ const CodePage = (() => {
   const paragraphs = (texts) => texts.map((text) => make('p', {}, text));
   const points = (texts) => make('ul', {}, ...texts.map((text) => make('li', {}, text)));
   const section = (id, title, ...content) => make('section', { class: 'part', 'aria-labelledby': `part-${id}` }, make('h2', { id: `part-${id}` }, title), ...content);
-  const link = (code, place, ...content) => make('a', { href: `#${code}`, 'data-code': code, 'data-place': place }, ...content);
   const sourceLink = ({ document: name, section: part, url }) => make('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, `${name}, ${/^[\d.]+$/.test(part) ? `section ${part}` : part}`);
 
   const uses = ({ useWhen, avoidWhen }) =>
@@ -43,8 +42,21 @@ const CodePage = (() => {
     return [choice, ...lists.values()];
   }
 
+  // A box with long lines scrolls. It gets the focus only then, so that the arrow
+  // keys can scroll it and Tab doesn't stop there for nothing.
+  const boxes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+
   function example({ example: { request, response, note } }) {
-    const message = (title, text) => make('figure', { class: 'message' }, make('figcaption', {}, title), make('pre', {}, make('code', {}, text)));
+    const message = (title, text) => {
+      const box = make('pre', { role: 'group', 'aria-label': title }, make('code', {}, text));
+      boxes.observe(box);
+      return make('figure', { class: 'message' }, make('figcaption', {}, title), box);
+    };
     return [
       message('Request', request),
       ...(response === null ? [] : [message('Response', response)]),
@@ -62,19 +74,12 @@ const CodePage = (() => {
     example: (entry) => section('example', 'Example', ...example(entry)),
     headers: (entry) => section('headers', 'Headers that matter', make('dl', { class: 'terms' }, ...entry.headers.map(({ name, why }) => make('div', {}, make('dt', {}, name), make('dd', {}, why))))),
     again: (entry) => section('again', 'Retrying and caching', make('dl', { class: 'terms' }, make('div', {}, make('dt', {}, 'Retry'), make('dd', {}, entry.retry)), make('div', {}, make('dt', {}, 'Cached by default'), make('dd', {}, entry.caching)))),
-    confused: (entry, related) =>
-      section('confused', 'Easily confused with', make('ul', { class: 'related', role: 'list' }, ...related.map(({ entry: other, difference }) => make('li', {}, link(other.code, 'related', `${other.code} ${other.name}`), ' ', Lists.badge(other), make('p', {}, difference))))),
+    confused: (entry, related) => section('confused', 'Easily confused with', Lists.related(entry.code, related)),
     aka: (entry) => section('aka', 'Also known as', points(entry.aka)),
     source: (entry) => section('source', 'Source', make('p', {}, sourceLink(entry.source))),
   };
 
-  const heading = (number, ...rest) => make('h1', { id: 'code-title', tabindex: '-1' }, make('span', { class: 'title-number' }, String(number)), ...rest);
-
-  function backButton(onBack) {
-    const button = make('button', { type: 'button', class: 'button ghost back', 'aria-label': 'Back' }, Dom.icon('back'), make('span', { class: 'label' }, 'Back'));
-    button.addEventListener('click', onBack);
-    return button;
-  }
+  const heading = (number, name = null) => make('h1', { id: 'code-title', tabindex: '-1' }, make('span', { class: 'title-number' }, String(number)), ...(name === null ? [] : [' ', make('span', { class: 'title-name' }, name)]));
 
   function favoriteButton(code, onFavorite) {
     const button = make('button', { type: 'button', class: 'button favorite', 'aria-label': 'Favorite', title: 'Favorite', 'aria-pressed': String(Favorites.has(code)) }, Dom.icon('star'), make('span', { class: 'label' }, 'Favorite'));
@@ -86,25 +91,27 @@ const CodePage = (() => {
     const entry = Codes.byCode(code);
     const related = Codes.related(code);
     const remarks = Entry.remarks(entry);
+    const { main, side } = Entry.sections(entry, related);
+    const column = (names) => make('div', {}, ...names.map((name) => PARTS[name](entry, related)));
     $('code').replaceChildren(
       make(
         'header',
         { class: 'code-head' },
-        make('div', { class: 'code-title' }, heading(code, ' ', entry.name), ...[Lists.badge(entry)].filter(Boolean)),
+        make('div', { class: 'code-title' }, heading(code, entry.name), ...[Lists.badge(entry)].filter(Boolean)),
         make('p', { class: 'lead' }, entry.short),
         ...(remarks.length ? [make('p', { class: 'note remarks' }, remarks.join(' '))] : []),
       ),
       make(
         'div',
         { class: 'code-actions', role: 'group', 'aria-label': 'Actions' },
-        backButton(onBack),
+        Lists.backButton(onBack),
         favoriteButton(code, onFavorite),
         Dom.copyButton('Copy', () => Entry.copyText(entry), { title: 'Copy the code, its name and the short sentence' }),
-        Dom.copyButton('Copy link', () => Route.shareUrl(code, window.location)),
+        Dom.copyButton('Copy link', () => Route.shareUrl(`#${code}`, window.location)),
       ),
       make('p', { class: 'note save-note', hidden: true }, 'This browser doesn’t let the page save anything. Favorites stay until you close the page.'),
       make('dl', { class: 'facts' }, ...Entry.facts(entry).map(({ label, value }) => make('div', {}, make('dt', {}, label), ' ', make('dd', {}, value)))),
-      ...Entry.sections(entry, related).map((name) => PARTS[name](entry, related)),
+      make('div', { class: 'code-columns' }, column(main), column(side)),
     );
   }
 
@@ -112,8 +119,8 @@ const CodePage = (() => {
     const { text, reason, treatedAs, source } = Codes.missing(code);
     $('code').replaceChildren(
       make('header', { class: 'code-head' }, make('div', { class: 'code-title' }, heading(code)), make('p', { class: 'lead' }, text), ...(reason ? [make('p', {}, reason)] : [])),
-      make('div', { class: 'code-actions only-back' }, backButton(onBack)),
-      make('section', { class: 'part', 'aria-label': 'What to read instead' }, make('p', {}, 'Read ', link(treatedAs.code, 'related', `${treatedAs.code} ${treatedAs.name}`), ' instead.'), make('p', {}, 'The rule: ', sourceLink(source))),
+      make('div', { class: 'code-actions only-back' }, Lists.backButton(onBack)),
+      make('section', { class: 'part', 'aria-label': 'What to read instead' }, make('p', {}, 'Read ', make('a', { href: `#${treatedAs.code}`, 'data-place': 'related' }, `${treatedAs.code} ${treatedAs.name}`), ' instead.'), make('p', {}, 'The rule: ', sourceLink(source))),
     );
   }
 
