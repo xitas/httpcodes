@@ -2,9 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadPage } = require('./helpers.js');
+const { loadPage, allAnswers } = require('./helpers.js');
 
-const { Codes, Chooser, Route } = loadPage();
+const { Codes, Questions, Chooser, Route } = loadPage();
 
 test('addresses lead to a code, a group, a missing number or the start page', () => {
   for (const [hash, expected] of [
@@ -39,7 +39,7 @@ test('anything else leads to the start page with a short note', () => {
 test('each answer of the chooser has an address, and a broken one starts at the first question', () => {
   assert.deepEqual(Route.parse('#choose'), { view: 'choose', path: [] });
   assert.deepEqual(Route.parse('#Choose/Request/too-large'), { view: 'choose', path: ['request', 'too-large'] });
-  for (const { path } of Chooser.all()) assert.deepEqual(Route.parse(Chooser.hash(path)), { view: 'choose', path });
+  for (const { path } of allAnswers(Questions)) assert.deepEqual(Route.parse(Chooser.hash(path)), { view: 'choose', path });
   for (const hash of ['#choose/', '#choose/x', '#choose/worked/x', '#choose/worked/data/x', '#choose/data', '#choose/__proto__', '#choose/%3Cb%3E', `#choose/${'a'.repeat(9000)}`]) {
     const { view, path, note } = Route.parse(hash);
     assert.deepEqual([view, path], ['choose', []], hash);

@@ -22,17 +22,9 @@ const Chooser = (() => {
     return { answered, step };
   }
 
-  // The path of every answer: [{ path, step }].
-  function all(step = Questions, path = []) {
-    return (step.answers ?? []).flatMap((answer) => {
-      const here = [...path, answer.id];
-      return [{ path: here, step: answer }, ...all(answer, here)];
-    });
-  }
-
   // The codes that are easily taken instead, without those that an API would
   // not choose: [{ entry, difference }].
   const instead = (code) => Codes.related(code).filter(({ entry }) => entry.kind === 'official' && !entry.neverSend);
 
-  return { PAGE, hash, follow, all, instead };
+  return { PAGE, hash, follow, instead };
 })();

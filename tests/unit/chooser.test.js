@@ -2,10 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadPage } = require('./helpers.js');
+const { loadPage, allAnswers } = require('./helpers.js');
 
 const { Codes, Questions, Chooser } = loadPage();
-const all = Chooser.all();
+const all = allAnswers(Questions);
 const results = all.filter(({ step }) => !step.answers);
 
 // The code that each way must end at.

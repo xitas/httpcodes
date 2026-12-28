@@ -1,10 +1,10 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { loadPage } = require('../unit/helpers.js');
+const { loadPage, allAnswers } = require('../unit/helpers.js');
 const { DESKTOP, parts, catchCopies, lastCopy } = require('./helpers.js');
 
-const { Codes, Chooser } = loadPage();
+const { Codes, Questions, Chooser } = loadPage();
 const SECRET = '<img src="https://example.com/a.png"> https://example.com/?q=1';
 
 test.use({ serviceWorkers: 'allow', viewport: DESKTOP });
@@ -30,7 +30,7 @@ test('no screen loads or sends anything outside the app’s own files', async ({
   // Every code, every step of the questions, and addresses that lead nowhere.
   const hashes = [
     ...Codes.all.map(({ code }) => `#${code}`),
-    ...Chooser.all().map(({ path }) => Chooser.hash(path)),
+    ...allAnswers(Questions).map(({ path }) => Chooser.hash(path)),
     '#4xx', '#unofficial', '#420', '#999', '#compare', '#compare/401-403', '#compare/401-<b>',
     `#${encodeURIComponent(SECRET)}`,
   ];
