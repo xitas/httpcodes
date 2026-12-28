@@ -4,7 +4,7 @@
 // page here, so it is tested in Node.
 const SwCore = (() => {
   // Written by tools/sw-version.js: do not edit by hand.
-  const VERSION = '9729b73f3ff0';
+  const VERSION = 'c5629820b5e7';
   const FILES = {
     'assets/css/style.css': 'sha256-N/MqfHov9RImOVcAYU4Z83dYJFUOCRLMH1yKNOVADpQ=',
     'assets/css/tokens.css': 'sha256-IGgw618o+GJhNOyY781hl/U2OSawO5ZwVcA86PkJ5Rk=',
@@ -35,11 +35,11 @@ const SwCore = (() => {
     'assets/js/pwa.js': 'sha256-k+vQX1OEYAeXTAIau4AFVnJlXXWhe+mG2aRFDrwSDQY=',
     'assets/js/questions.js': 'sha256-+uIn1VwNCmsv9q8hxDnqLX14q6fr2BwhfzwvcVUiVzA=',
     'assets/js/route.js': 'sha256-Awl1hdYiTEj1FEaze2E5avB4uyKrp0MPpaKwOWbsSY8=',
-    'assets/js/search.js': 'sha256-rw5OIv64IIhztrJT67TPCckTHrh3Rp6H7iwzWUY1qIo=',
+    'assets/js/search.js': 'sha256-fpYhnljs4Bn5q7hyshKJC/szOv+Vo2fyQlWnUwCzmXg=',
     'assets/js/settings.js': 'sha256-0oxG/iCUPOU0XdXQpsq8i06CtevuzQWi/akppaGumKw=',
     'assets/js/start-page.js': 'sha256-CrPiT9fUzZo1UJURm03cGXx8LQlMHvO0nk+TtV99lm8=',
     'assets/js/theme.js': 'sha256-QaALidqZTWvoFISwJpEq9vk8wzP2nHx6GwPcgMSoZ8Y=',
-    'index.html': 'sha256-R3CZCfFY2619n8jVUx5QvANOartA5iS0PlLkL6wodEo=',
+    'index.html': 'sha256-35zgJjPVNaM12jjwNk5pq0MnfU514tB2e81xxLIm47I=',
     'manifest.webmanifest': 'sha256-4pDaTGL94Ur3J/G4JpEst67BLCqJwQhJnpih1cIYoMU=',
   };
   // End of what tools/sw-version.js writes.

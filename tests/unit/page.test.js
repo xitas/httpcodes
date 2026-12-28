@@ -43,6 +43,12 @@ test('shared links have a title, a description and an address', () => {
   assert.equal(content('og:description'), content('description'));
   assert.ok(content('description').length <= 160);
   assert.equal(content('og:url'), OUTSIDE[0]);
+  // The picture is there with this size.
+  const picture = content('og:image');
+  assert.ok(picture.startsWith(`${OUTSIDE[0]}media/`) && content('og:image:alt') && content('twitter:card') === 'summary_large_image');
+  const bytes = fs.readFileSync(path.join(ROOT, picture.slice(OUTSIDE[0].length)));
+  assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1280, 640]);
+  assert.deepEqual([content('og:image:width'), content('og:image:height')], ['1280', '640']);
   assert.ok(html.includes(`<link rel="canonical" href="${OUTSIDE[0]}">`));
   assert.ok(read('assets/js/route.js').includes(`PUBLIC_URL = '${OUTSIDE[0]}'`));
   assert.ok(read('assets/js/route.js').includes(`START_TITLE = '${title}'`));

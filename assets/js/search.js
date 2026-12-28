@@ -118,7 +118,7 @@ const Search = (() => {
         const stops = [$('search'), ...links()];
         // Right after opening a result, the focus is on the heading of the code.
         // From there the arrow keys go on from that result.
-        const isOnTitle = event.target.id === 'code-title' && $('results').checkVisibility();
+        const isOnTitle = event.target.id === 'code-title' && $('results').clientHeight > 0;
         const at = isOnTitle ? stops.findIndex((stop) => stop.hasAttribute('aria-current')) : stops.indexOf(document.activeElement);
         const next = stops[at + (event.key === 'ArrowDown' ? 1 : -1)];
         if (at < 0 || !next) return;

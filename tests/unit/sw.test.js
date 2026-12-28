@@ -19,6 +19,8 @@ test('the version and the list of files are up to date', () => {
   const loaded = [...read('index.html').toString().matchAll(/\s(?:src|href)="(assets\/[^"]+)"/g)].map(([, file]) => file);
   assert.ok(loaded.length > 30);
   assert.deepEqual(loaded.filter((file) => !NAMES.includes(file)), []);
+  // The pictures of the README are not for the app.
+  assert.deepEqual(NAMES.filter((file) => !/^(?:assets\/|index\.html$|manifest\.webmanifest$)/.test(file)), []);
 });
 
 test('the version changes with any file', () => {
