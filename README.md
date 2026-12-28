@@ -34,6 +34,7 @@ npx playwright install chromium firefox
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
 | `npm run screenshots` | Screenshots in both themes, into `screenshots/` (not committed) |
+| `npm run content` | The content of all codes in one file for reviewing, `screenshots/content.md` (not committed) |
 | `npm run registry` | Refreshes `tests/registry.json`, the copy of IANA's list of status codes that the tests use. Needs the network |
 | `node tools/csp-hash.js` | Updates the page's policy after changing an inline script |
 

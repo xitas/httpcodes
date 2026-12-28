@@ -15,6 +15,7 @@
     "test:browser:firefox": "playwright test --project=firefox",
     "serve": "node tools/serve.js",
     "screenshots": "node tools/screenshots.js",
+    "content": "node tools/content.js",
     "registry": "node tools/update-registry.js"
   },
   "devDependencies": {
