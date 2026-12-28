@@ -51,6 +51,31 @@ test('each answer of the chooser has an address, and a broken one starts at the 
   assert.equal(Route.title(Route.parse('#choose/conflict/other')), '409 Conflict - Which code should I return? - httpcodes');
 });
 
+test('a comparison has two codes in its address, and a note if it can’t be shown', () => {
+  assert.deepEqual(Route.parse('#compare/401-403'), { view: 'compare', codes: [401, 403] });
+  assert.deepEqual(Route.parse('#Compare/403-401'), { view: 'compare', codes: [403, 401] });
+  for (const [hash, codes, note] of [
+    ['#compare', [null, null], /^Choose two codes\.$/],
+    ['#compare/401', [401, null], /^Choose another code to compare\.$/],
+    ['#compare/-403', [null, 403], /^Choose another code to compare\.$/],
+    ['#compare/401-401', [401, 401], /^Both sides are 401\. Choose another code on one side\.$/],
+    ['#compare/401-420', [401, null], /^420 is not in the official list\..* Choose another code to compare\.$/],
+    ['#compare/999-401', [null, 401], /^999 is not a valid status code\./],
+    ['#compare/999-999', [null, null], /^999 is not a valid status code\. Status codes go from 100 to 599\. Choose two codes\.$/],
+    ['#compare/0401-403', [null, 403], /^“0401” is not a status code\./],
+    ['#compare/%3Cb%3E-403', [null, 403], /^“<b>” is not a status code\./],
+    ['#compare/401-403-404', [null, null], /^A comparison has two codes\./],
+    [`#compare/${'a'.repeat(9000)}`, [null, null], /^“a+…” is not a status code\. Choose two codes\.$/],
+  ]) {
+    const route = Route.parse(hash);
+    assert.deepEqual([route.view, route.codes], ['compare', codes], hash);
+    assert.match(route.note, note);
+  }
+  assert.match(Route.parse('#compare/401-403/x').note, /^There is no page/);
+  assert.equal(Route.title(Route.parse('#compare/401-403')), '401 and 403 compared - httpcodes');
+  assert.equal(Route.title(Route.parse('#compare')), 'Compare two codes - httpcodes');
+});
+
 test('the title names the code', () => {
   assert.equal(Route.title(Route.parse('#404')), '404 Not Found - httpcodes');
   assert.equal(Route.title(Route.parse('#420')), '420 - httpcodes');

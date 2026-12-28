@@ -7,9 +7,10 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 - **Search** by code, name or problem ("not logged in"), also with small typing errors. On wide screens, the results stay next to the open code.
 - **One page per code:** what it means, when to use it, common causes, how to fix it for callers and for operators, a raw HTTP example, the headers that matter, retrying, caching, easily confused codes and the source.
 - **Which code should I return?** A few questions about what happened in your API lead to one code, with the reason and the codes that are easily taken instead. Every answer has its own link.
+- **Comparing two codes** side by side: the difference, when to use which, retrying, caching and the headers they need.
 - **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
 - **Favorites**, and copying a code, its link or its example.
-- **Links:** `#404` opens a code, `#4xx` a category, `#unofficial` the unofficial codes and `#choose` the questions.
+- **Links:** `#404` opens a code, `#4xx` a category, `#unofficial` the unofficial codes, `#choose` the questions and `#compare/401-403` a comparison.
 - Light and dark themes, and a layout for phones.
 
 Planned: offline use.
@@ -38,9 +39,9 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the search and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
-| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, favorites, copying and phones, over a local server and from `file://` |
+| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying and phones, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
@@ -56,9 +57,9 @@ npx playwright install chromium firefox
 
 | | |
 | --- | --- |
-| First load, with all content | 92 KB compressed, 22 files |
-| Usable on "Slow 4G" with a 4 times slower processor | about 4.0 s from the local server, 2.3 s over HTTP/2, as on GitHub Pages |
-| A key in the search, with its results shown | about 1.4 ms; 8.4 ms with the slower processor |
+| First load, with all content | 102 KB compressed, 27 files |
+| Usable on "Slow 4G" with a 4 times slower processor | about 4.5 s from the local server, 2.5 s over HTTP/2, as on GitHub Pages |
+| A key in the search, with its results shown | about 1.4 ms; 9.4 ms with the slower processor |
 
 ### Docker (Linux browsers)
 

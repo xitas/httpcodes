@@ -19,6 +19,7 @@ const SCREENS = {
   nothing: { hash: '', query: 'zzzz' },
   choose: { hash: '#choose/request' },
   chosen: { hash: '#choose/conflict/other' },
+  compare: { hash: '#compare/401-403' },
   // The results next to the code opened from them, which only wide screens show.
   results: { hash: '', query: 'timeout', opens: '504 Gateway Timeout', only: 'desktop' },
 };

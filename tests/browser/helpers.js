@@ -32,12 +32,12 @@ async function checkPhone(page) {
     const list = [];
     const { scrollWidth, clientWidth } = document.documentElement;
     if (scrollWidth > clientWidth) list.push(`${scrollWidth - clientWidth} px too wide`);
-    for (const node of document.querySelectorAll('button, a, summary, input, .segmented span')) {
+    for (const node of document.querySelectorAll('button, a, summary, input, select, .segmented span')) {
       if (!node.checkVisibility() || node.closest('.skip-link, .sr-only') || node.type === 'radio') continue;
       const { width, height } = node.getBoundingClientRect();
       if (Math.min(width, height) < 43.9) list.push(`${node.localName} “${node.textContent.slice(0, 20)}” is ${Math.round(width)} × ${Math.round(height)}`);
     }
-    if (parseFloat(getComputedStyle(document.getElementById('search')).fontSize) < 16) list.push('small field');
+    for (const node of document.querySelectorAll('#search, select')) if (parseFloat(getComputedStyle(node).fontSize) < 16) list.push('small field');
     return list;
   });
   expect(problems).toEqual([]);

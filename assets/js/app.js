@@ -104,7 +104,20 @@ const App = (() => {
     looks.set(entryId, takeLook(focus ?? looks.get(entryId)?.focus));
   }
 
-  const pageActions = { onBack: goBack, onFavorite: toggleFavorite };
+  const pageActions = { onBack: goBack, onFavorite: toggleFavorite, onCompare: changeComparison };
+
+  const LABELS = { choose: ChoosePage.TITLE, compare: 'Comparison' };
+
+  // Other codes in the open comparison. They take its place in the history, so
+  // that Back leads to where the reader came from. Focus, scroll position and
+  // search stay as they are.
+  function changeComparison(codes) {
+    window.history.replaceState(window.history.state, '', Compare.hash(codes));
+    route = Route.parse(window.location.hash);
+    document.title = Route.title(route);
+    ComparePage.show(route, pageActions);
+    Dom.announce(route.note ?? ComparePage.title(route.codes));
+  }
 
   // Shows the current address. `look` is how the page was when it was left.
   function render({ look = null, isFirst = false } = {}) {
@@ -117,10 +130,11 @@ const App = (() => {
     const startNote = view === 'start' ? note : null;
     $('note').hidden = !startNote;
     $('note').textContent = startNote ?? '';
-    $('code').setAttribute('aria-label', view === 'choose' ? ChoosePage.TITLE : 'Status code');
+    $('code').setAttribute('aria-label', LABELS[view] ?? 'Status code');
     if (view === 'code') CodePage.show(code, pageActions);
     else if (view === 'missing') CodePage.showMissing(code, pageActions);
     else if (view === 'choose') ChoosePage.show(route, pageActions);
+    else if (view === 'compare') ComparePage.show(route, pageActions);
     else $('code').replaceChildren();
     if (view === 'start') StartPage.openUnofficial(look?.isOpen ?? group === 'unofficial');
     // On wide screens, the results stay next to a code that is one of them.

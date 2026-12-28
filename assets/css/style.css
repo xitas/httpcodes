@@ -831,7 +831,16 @@ a.menu-item:hover {
   margin: 0 !important;
 }
 
-.related a {
+.related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-bottom: 0.25rem;
+}
+
+.related-head a:not(.button) {
   font-weight: 600;
 }
 
@@ -945,6 +954,40 @@ a.menu-item:hover {
   font-size: 1.125rem;
 }
 
+/* ===== Two codes next to each other ===== */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+}
+
+.pair select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.pair dt {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair dd p + p {
+  margin-top: 0.375rem;
+}
+
+.never {
+  font-weight: 600;
+}
+
 /* ===== Which parts are there ===== */
 [data-view="start"] > :is(.list, .code),
 [data-view="code"] > :is(.start, #start-title),
@@ -1015,7 +1058,7 @@ a.menu-item:hover {
     max-width: none;
   }
 
-  .code-columns {
+  .code-columns:not(.single) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 2rem;
   }
@@ -1181,6 +1224,7 @@ a.menu-item:hover {
   .icon-button,
   .menu-item,
   .answered,
+  .pair select,
   .segmented span,
   .group summary {
     min-width: 2.75rem;
@@ -1308,8 +1352,13 @@ a.menu-item:hover {
     width: 100%;
   }
 
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* Links that stand alone have room for a finger. */
-  .related li > a,
+  .related-head a,
+  .pair dt a,
   .part p > a {
     display: inline-flex;
     align-items: center;

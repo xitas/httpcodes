@@ -74,7 +74,7 @@ const CodePage = (() => {
     example: (entry) => section('example', 'Example', ...example(entry)),
     headers: (entry) => section('headers', 'Headers that matter', make('dl', { class: 'terms' }, ...entry.headers.map(({ name, why }) => make('div', {}, make('dt', {}, name), make('dd', {}, why))))),
     again: (entry) => section('again', 'Retrying and caching', make('dl', { class: 'terms' }, make('div', {}, make('dt', {}, 'Retry'), make('dd', {}, entry.retry)), make('div', {}, make('dt', {}, 'Cached by default'), make('dd', {}, entry.caching)))),
-    confused: (entry, related) => section('confused', 'Easily confused with', Lists.related(related)),
+    confused: (entry, related) => section('confused', 'Easily confused with', Lists.related(entry.code, related)),
     aka: (entry) => section('aka', 'Also known as', points(entry.aka)),
     source: (entry) => section('source', 'Source', make('p', {}, sourceLink(entry.source))),
   };

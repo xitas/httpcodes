@@ -34,12 +34,21 @@ const Lists = (() => {
   const list = (codes, place, name) => make('ul', { class: name, role: 'list' }, ...items(codes, place));
   const result = (entry) => make('li', {}, link(entry, 'results', ' ', make('span', { class: 'code-short' }, entry.short)));
 
-  // Codes that are mixed up with one code, each with the difference.
-  const related = (others) =>
+  // Codes that are mixed up with this one, each with the difference and a link to
+  // the comparison.
+  const compareLink = (code, other) => make('a', { class: 'button small', href: Compare.hash([code, other]), 'data-place': 'compare', 'aria-label': `Compare ${code} and ${other}` }, 'Compare');
+  const related = (code, others) =>
     make(
       'ul',
       { class: 'related', role: 'list' },
-      ...others.map(({ entry, difference }) => make('li', {}, make('a', { href: `#${entry.code}`, 'data-place': 'related' }, `${entry.code} ${entry.name}`), ' ', badge(entry), make('p', {}, difference))),
+      ...others.map(({ entry, difference }) =>
+        make(
+          'li',
+          {},
+          make('div', { class: 'related-head' }, make('span', {}, make('a', { href: `#${entry.code}`, 'data-place': 'related' }, `${entry.code} ${entry.name}`), ' ', badge(entry)), compareLink(code, entry.code)),
+          make('p', {}, difference),
+        ),
+      ),
     );
 
   function backButton(onBack) {

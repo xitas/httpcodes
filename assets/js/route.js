@@ -28,6 +28,8 @@ const Route = (() => {
   //   { view: 'missing', code }        a valid number that is not here
   //   { view: 'choose', path, note }   "Which code should I return?", after the
   //                                    answers of the path
+  //   { view: 'compare', codes, note } two codes next to each other; null for a
+  //                                    side that is still to be chosen
   function parse(hash) {
     const text = decode(hash).trim();
     if (!text) return { view: 'start' };
@@ -38,6 +40,10 @@ const Route = (() => {
       if (Chooser.follow(rest)) return { view: 'choose', path: rest };
       return { view: 'choose', path: [], note: `The address “${shorten(text)}” leads to no answer. Here is the first question.` };
     }
+    if (page === Compare.PAGE && rest.length < 2) {
+      const { codes, note } = Compare.parse(shorten(rest[0] ?? ''));
+      return note ? { view: 'compare', codes, note } : { view: 'compare', codes };
+    }
     const code = /^\d+$/.test(text) ? Number(text) : null;
     if (/^\d{3}$/.test(text) && Codes.byCode(code)) return { view: 'code', code };
     const missing = code === null ? null : Codes.missing(code);
@@ -46,11 +52,12 @@ const Route = (() => {
     return { view: 'start', note: `There is no page “${shorten(text)}”. Here are all codes.` };
   }
 
-  function title({ view, code, path }) {
+  function title({ view, code, path, codes }) {
     if (view === 'choose') {
       const { step } = Chooser.follow(path);
       return `${step.code ? `${step.code} ${Codes.byCode(step.code).name}` : step.question} - Which code should I return? - ${APP}`;
     }
+    if (view === 'compare') return codes.includes(null) ? `Compare two codes - ${APP}` : `${codes[0]} and ${codes[1]} compared - ${APP}`;
     if (view === 'code') return `${code} ${Codes.byCode(code).name} - ${APP}`;
     return view === 'missing' ? `${code} - ${APP}` : APP;
   }

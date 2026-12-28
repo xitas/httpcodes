@@ -31,7 +31,7 @@ const ChoosePage = (() => {
         make('a', { class: 'button', href: `#${code}`, 'data-place': 'chosen' }, `Open ${code}`),
         Dom.copyButton('Copy link', () => Route.shareUrl(Chooser.hash(path), window.location), { title: 'Copy the link to this answer' }),
       ),
-      make('section', { class: 'part', 'aria-labelledby': 'choose-instead' }, make('h3', { id: 'choose-instead' }, 'Easily taken instead'), Lists.related(Chooser.instead(code))),
+      make('section', { class: 'part', 'aria-labelledby': 'choose-instead' }, make('h3', { id: 'choose-instead' }, 'Easily taken instead'), Lists.related(code, Chooser.instead(code))),
     ];
   }
 
