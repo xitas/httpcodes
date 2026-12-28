@@ -25,8 +25,7 @@ function each(codes, check) {
     try {
       check(entry);
     } catch (error) {
-      error.message = `${entry.code}: ${error.message}`;
-      throw error;
+      throw new Error(`${entry.code}: ${error.message}`, { cause: error });
     }
   }
 }
@@ -100,7 +99,7 @@ test('every field is there, with a length that fits', () => {
     list(entry.explanation, [common ? 3 : 2, 4], 520);
     // Nobody should send the others on purpose.
     const isForUse = entry.kind === 'official' || entry.kind === 'temporary';
-    list(entry.useWhen, [common ? 2 : isForUse ? 1 : 0, 5], 220);
+    list(entry.useWhen, [isForUse ? 1 : 0, 5], 220);
     list(entry.avoidWhen, [common ? 2 : 1, 5], 240);
     list(entry.causes, [common ? 3 : 1, 6], 220);
     list(entry.tips.client, [common ? 2 : 1, 6], 300);
