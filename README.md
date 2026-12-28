@@ -4,7 +4,7 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 
 ## Features
 
-- **Search** by code, name or problem ("not logged in"), also with small typing errors.
+- **Search** by code, name or problem ("not logged in"), also with small typing errors. On wide screens, the results stay next to the open code.
 - **One page per code:** what it means, when to use it, common causes, how to fix it for callers and for operators, a raw HTTP example, the headers that matter, retrying, caching, easily confused codes and the source.
 - **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
 - **Favorites**, and copying a code, its link or its example.
