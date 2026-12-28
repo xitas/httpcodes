@@ -48,7 +48,7 @@ npx playwright install chromium firefox webkit
 | --- | --- |
 | `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the icons, the manifest, the offline files, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
-| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones, offline use and installing, over a local server and from `file://` |
+| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones, every request, damaged saved data, offline use and installing, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run test:browser:webkit` | The main paths in WebKit, Safari's engine: a code, search, questions, a comparison, favorites and an iPhone screen |

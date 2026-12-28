@@ -76,6 +76,10 @@ test('a comparison has two codes in its address, and a note if it can’t be sho
   assert.equal(Route.title(Route.parse('#compare')), 'Compare two codes - httpcodes');
 });
 
+test('invisible characters of an address do not reach the note', () => {
+  assert.equal(Route.parse('#ab%E2%80%AEcd%00%E2%81%A6e').note, 'There is no page “abcde”. Here are all codes.');
+});
+
 test('the title names the code', () => {
   assert.equal(Route.title(Route.parse('#404')), '404 Not Found - httpcodes');
   assert.equal(Route.title(Route.parse('#420')), '420 - httpcodes');

@@ -8,10 +8,11 @@ const Route = (() => {
   const START_TITLE = 'httpcodes: HTTP status codes explained'; // The same as in the page.
   const NOTE_LENGTH = 40;
 
-  // The reader's text for a note, not too long.
+  // The reader's text for a note, not too long, and without invisible characters
+  // that could change the order of the words around it.
   function shorten(text) {
-    const letters = [...text];
-    return letters.length > NOTE_LENGTH ? `${letters.slice(0, NOTE_LENGTH).join('')}…` : text;
+    const letters = [...text.replace(/\p{C}/gu, '')];
+    return letters.length > NOTE_LENGTH ? `${letters.slice(0, NOTE_LENGTH).join('')}…` : letters.join('');
   }
 
   function decode(hash) {

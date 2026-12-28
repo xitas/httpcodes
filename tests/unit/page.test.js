@@ -12,11 +12,11 @@ const html = read('index.html');
 const scripts = fs.readdirSync(path.join(ROOT, 'assets', 'js'), { recursive: true }).filter((name) => name.endsWith('.js')).map((name) => `assets/js/${name.replaceAll('\\', '/')}`);
 
 // Ways to turn text into markup or code.
-const UNSAFE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|parseHTMLUnsafe|createContextualFragment|DOMParser|srcdoc)\b|\bdocument\.write|\beval\s*\(|\bFunction\s*\(|\b(?:setTimeout|setInterval)\s*\(\s*['"`]/;
+const UNSAFE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTML|setHTMLUnsafe|parseHTML|parseHTMLUnsafe|insertHTML|createContextualFragment|DOMParser|srcdoc)\b|\bdocument\.write|\bjavascript:|\b(?:eval|import)\s*\(|\bsetAttribute\(\s*['"`]on|\bFunction\s*\(|\b(?:setTimeout|setInterval)\s*\(\s*['"`]/;
 
 test('no script turns text into markup or code', () => {
   for (const name of [...scripts, 'sw.js']) assert.doesNotMatch(read(name), UNSAFE, name);
-  for (const bad of ['a.innerHTML = b', 'a.outerHTML = b', 'a.insertAdjacentHTML(b)', 'document.writeln(a)', 'eval (a)', 'new Function(a)', "setTimeout('a')"]) assert.match(bad, UNSAFE);
+  for (const bad of ['a.innerHTML = b', 'a.outerHTML = b', 'a.insertAdjacentHTML(b)', 'document.writeln(a)', 'eval (a)', 'new Function(a)', "setTimeout('a')", "a.setAttribute('onclick', b)", "a.href = 'javascript:b'", 'import(a)']) assert.match(bad, UNSAFE);
 });
 
 test('the page has no inline handlers or styles', () => {
