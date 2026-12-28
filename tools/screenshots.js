@@ -17,6 +17,8 @@ const SCREENS = {
   unofficial: { hash: '#520' },
   search: { hash: '', query: 'timeout' },
   nothing: { hash: '', query: 'zzzz' },
+  // The results next to the code opened from them, which only wide screens show.
+  results: { hash: '', query: 'timeout', opens: '504 Gateway Timeout', only: 'desktop' },
 };
 
 async function main() {
@@ -29,10 +31,15 @@ async function main() {
       Object.entries(SIZES).flatMap(([size, options]) =>
         ['light', 'dark'].map(async (colorScheme) => {
           const page = await browser.newPage({ ...options, colorScheme });
-          for (const [name, { hash, query }] of Object.entries(SCREENS)) {
+          for (const [name, { hash, query, opens, only }] of Object.entries(SCREENS)) {
+            if (only && only !== size) continue;
             await page.goto('about:blank');
             await page.goto(url + hash);
             if (query) await page.locator('#search').fill(query);
+            if (opens) {
+              await page.locator('#results-list').getByRole('link', { name: opens }).click();
+              await page.getByRole('heading', { level: 1, name: opens }).waitFor();
+            }
             const file = path.join(OUTPUT, `${name}-${size}-${colorScheme}.png`);
             await page.screenshot({ path: file, animations: 'disabled' });
             console.log(file);
