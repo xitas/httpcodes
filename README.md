@@ -1,20 +1,30 @@
 # httpcodes
 
-A reference for HTTP status codes that runs entirely in your browser. It is at an early stage: the content and the search are written, and the page that shows them is planned.
+A reference for HTTP status codes that runs entirely in your browser. It has the 64 codes of the official list and 25 unofficial ones.
 
-## Planned features
+## Features
 
-- Search by code, name or description, and browse by category.
-- For each code: a detailed explanation, real-world API examples, common causes and troubleshooting.
-- "Which code should I return?", a guide to choosing the right one.
-- Easily confused codes side by side.
-- Copy a code, keep favorites, and link to every code.
-- Unofficial codes, clearly marked as such.
-- Light and dark themes, a layout for phones, and offline use.
+- **Search** by code, name or problem ("not logged in"), also with small typing errors.
+- **One page per code:** what it means, when to use it, common causes, how to fix it for callers and for operators, a raw HTTP example, the headers that matter, retrying, caching, easily confused codes and the source.
+- **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
+- **Favorites**, and copying a code, its link or its example.
+- **Links:** `#404` opens a code, `#4xx` a category and `#unofficial` the unofficial codes.
+- Light and dark themes, and a layout for phones.
+
+Planned: "Which code should I return?", a guide to choosing the right one, and offline use.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `/` | Goes to the search |
+| `↓` `↑` | Move through the results |
+| `Enter` | Opens the result, or the best one from the search field |
+| `Escape` | Clears the search |
 
 ## Privacy
 
-The page sends nothing anywhere, and its security policy blocks scripts from making requests. The chosen theme is saved in your browser only.
+The page sends nothing anywhere, and its security policy blocks scripts from making requests. The theme, the favorites and the side that you read (caller or operator) are saved in your browser only. Links to the sources lead to other sites, but only when you follow them.
 
 ## Development
 
@@ -27,18 +37,27 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the local server, the CI workflow, the content of every code, the search and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
-| `npm run test:browser` | Page tests in Chromium and Firefox, over a local server and from `file://` |
+| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, favorites, copying and phones, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
-| `npm run screenshots` | Screenshots in both themes, into `screenshots/` (not committed) |
+| `npm run screenshots` | Screenshots of the main screens in both themes, into `screenshots/` (not committed) |
+| `npm run perf` | Measures the first load, the time until the page is usable, and the search |
 | `npm run content` | The content of all codes in one file for reviewing, `screenshots/content.md` (not committed) |
 | `npm run registry` | Refreshes `tests/registry.json`, the copy of IANA's list of status codes that the tests use. Needs the network |
 | `node tools/csp-hash.js` | Updates the page's policy after changing an inline script |
 
 **Time limits.** `npm test` stays under 15 seconds, each browser's suite on Windows under 2 minutes, `npm run test:slow` under 5 minutes, and each CI job under 5 minutes.
+
+**Speed.** Measured in Chromium with `npm run perf`, except the time over HTTP/2, which needs a server with a certificate:
+
+| | |
+| --- | --- |
+| First load, with all content | 90 KB compressed, 22 files |
+| Usable on "Slow 4G" with a 4 times slower processor | about 4.0 s from the local server, 2.3 s over HTTP/2, as on GitHub Pages |
+| A key in the search, with its results shown | about 1.4 ms; 8.4 ms with the slower processor |
 
 ### Docker (Linux browsers)
 
