@@ -190,9 +190,13 @@ const App = (() => {
     if (!state?.id) window.history.replaceState({ id: entryId, isInside: true }, '');
     render({ look: looks.get(entryId) ?? state?.look });
   });
-  window.addEventListener('pagehide', () => {
+  function keepLook() {
     window.history.replaceState({ ...window.history.state, look: takeLook(looks.get(entryId)?.focus) }, '');
-  });
+  }
+  // At a reload, browsers no longer keep what is written on "pagehide". Phones
+  // don't always have the other event.
+  window.addEventListener('beforeunload', keepLook);
+  window.addEventListener('pagehide', keepLook);
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href^="#"]');
