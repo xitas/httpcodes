@@ -15,7 +15,7 @@ const scripts = fs.readdirSync(path.join(ROOT, 'assets', 'js'), { recursive: tru
 const UNSAFE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|parseHTMLUnsafe|createContextualFragment|DOMParser|srcdoc)\b|\bdocument\.write|\beval\s*\(|\bFunction\s*\(|\b(?:setTimeout|setInterval)\s*\(\s*['"`]/;
 
 test('no script turns text into markup or code', () => {
-  for (const name of scripts) assert.doesNotMatch(read(name), UNSAFE, name);
+  for (const name of [...scripts, 'sw.js']) assert.doesNotMatch(read(name), UNSAFE, name);
   for (const bad of ['a.innerHTML = b', 'a.outerHTML = b', 'a.insertAdjacentHTML(b)', 'document.writeln(a)', 'eval (a)', 'new Function(a)', "setTimeout('a')"]) assert.match(bad, UNSAFE);
 });
 
@@ -38,5 +38,8 @@ test('the page loads every script once', () => {
   const preloaded = [...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(([, address]) => address);
   const atTheEnd = [...html.slice(html.indexOf('<body>')).matchAll(/<script src="([^"]+)">/g)].map(([, address]) => address);
   assert.deepEqual(preloaded, atTheEnd, 'fetched at once, in the same order');
-  assert.deepEqual(loaded.sort(), scripts.toSorted());
+  // These come later: one by app.js, the other by the service worker.
+  const later = ['assets/js/pwa.js', 'assets/js/sw-core.js'];
+  assert.ok(read('assets/js/app.js').includes(`'${later[0]}'`) && read('sw.js').includes(`'${later[1]}'`));
+  assert.deepEqual([...loaded, ...later].sort(), scripts.toSorted());
 });

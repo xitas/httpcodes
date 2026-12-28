@@ -28,12 +28,17 @@ body {
 
 .app {
   --header-height: 4.125rem;
+  --bar-height: 0rem;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   /* Clear of a notch and of the bar at the bottom of the screen. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.app:has(> .update-bar:not([hidden])) {
+  --bar-height: 3.25rem;
 }
 
 main {
@@ -330,6 +335,21 @@ a.menu-item:hover {
   border: 1px solid var(--control-border);
   border-radius: 0.5rem;
   overflow-wrap: anywhere;
+}
+
+/* "A new version is ready": always in view, and below the end of the page. */
+.update-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: var(--bar-height);
+  padding: 0 1.25rem;
+  background: var(--panel);
+  border-top: 1px solid var(--control-border);
 }
 
 /* ===== Search ===== */
@@ -1022,8 +1042,8 @@ a.menu-item:hover {
     top: var(--header-height);
     grid-column: 1;
     grid-row: 1;
-    height: calc(100vh - var(--header-height));
-    height: calc(100dvh - var(--header-height));
+    height: calc(100vh - var(--header-height) - var(--bar-height));
+    height: calc(100dvh - var(--header-height) - var(--bar-height));
     padding: 1.25rem 0.75rem 1.25rem 0.25rem;
     overflow-y: auto;
     border-right: 1px solid var(--line);

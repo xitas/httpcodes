@@ -257,5 +257,20 @@ const App = (() => {
   window.history.replaceState({ ...state, id: entryId }, '');
   render({ look: state?.look, isFirst: true });
   document.documentElement.dataset.ready = 'true';
+
+  // What offline use needs comes after everything else, so that the first visit
+  // doesn't wait for it. From a file on disk there is no offline use.
+  function startPwa() {
+    const script = document.createElement('script');
+    script.src = 'assets/js/pwa.js';
+    script.addEventListener('load', () =>
+      Pwa.create(
+        { updateBar: $('update-bar'), updateReload: $('update-reload') },
+        { onUpdate: () => Dom.announce('A new version is ready'), onReload: keepLook },
+      ),
+    );
+    document.body.append(script);
+  }
+  if (window.location.protocol !== 'file:') window.addEventListener('load', startPwa);
   return {};
 })();
