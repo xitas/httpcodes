@@ -4,9 +4,9 @@
 // page here, so it is tested in Node.
 const SwCore = (() => {
   // Written by tools/sw-version.js: do not edit by hand.
-  const VERSION = 'aa7a34a9c036';
+  const VERSION = '2fcbf3542146';
   const FILES = {
-    'assets/css/style.css': 'sha256-veeC4thXfMlqX/RJjysabLkrRvdjzlziCM3h5XQ/ezM=',
+    'assets/css/style.css': 'sha256-qo4CqbODiKH/c+BJNBajB6XDkeUjXXKc1/0VnudeYoE=',
     'assets/css/tokens.css': 'sha256-IGgw618o+GJhNOyY781hl/U2OSawO5ZwVcA86PkJ5Rk=',
     'assets/icons/apple-touch-icon.png': 'sha256-6dB0leRWKsihzTutzfs4uZtoPul4fd6O6ridc9l4EoQ=',
     'assets/icons/favicon-32.png': 'sha256-YmoZZA77xFOKPsOIsGsR/+7SptKamgrwRAAIkH3X9O4=',
@@ -14,7 +14,7 @@ const SwCore = (() => {
     'assets/icons/icon-192.png': 'sha256-AMS7y094FFkPBaGMDtNgMd51idxOJ7NEwqkzGG+ibOk=',
     'assets/icons/icon-512.png': 'sha256-ogq3rkctFOdVZokXW0FNug3iccF+MEkN/RT3ssCr7RE=',
     'assets/icons/icon-maskable-512.png': 'sha256-EaewmyqJCXpHxCy1jWNCsfYVrOdmDd2omwanO6Xub0U=',
-    'assets/js/app.js': 'sha256-YgVHHeapamTjT/gu3dk3lqt38jgzN2jwYjclitDWE9w=',
+    'assets/js/app.js': 'sha256-wNAYCqip/zrxeeNMQHgN5TfJrcGr2G37V7T9AzBMvfY=',
     'assets/js/choose-page.js': 'sha256-jWvmOyirQ/SOflxsaNtWsTcTWvv6wlO4CuVbwxEIPQw=',
     'assets/js/chooser.js': 'sha256-VLEdGzb7xPllzZ4KP98nVDk2E/hCXm2Tl4R7zl6x5Sc=',
     'assets/js/code-list.js': 'sha256-75OEz1wu1O6OTsDpnMZ+t4RBOuCTxJb6uCY7Efb1LO0=',
@@ -34,12 +34,12 @@ const SwCore = (() => {
     'assets/js/lists.js': 'sha256-Td18YZ5h+V0PKqhyCvE8rvx9uZSyvbJEi9PFaEPPN1o=',
     'assets/js/pwa.js': 'sha256-k+vQX1OEYAeXTAIau4AFVnJlXXWhe+mG2aRFDrwSDQY=',
     'assets/js/questions.js': 'sha256-+uIn1VwNCmsv9q8hxDnqLX14q6fr2BwhfzwvcVUiVzA=',
-    'assets/js/route.js': 'sha256-UUI5N4clZd0J7SEA5eZEY8gALKK+uoO9N2H/s0NDp/w=',
-    'assets/js/search.js': 'sha256-AEzAdIZvqthAHg4uRwEh5jS7FeuL+dCzKhG5pQVLR3Q=',
+    'assets/js/route.js': 'sha256-srlbWzSyyUnGXCyK4DjWmhwFMlmaHvj88IVm0BxxvVg=',
+    'assets/js/search.js': 'sha256-rw5OIv64IIhztrJT67TPCckTHrh3Rp6H7iwzWUY1qIo=',
     'assets/js/settings.js': 'sha256-SYzzemsgdUQELONL/Ll9pGP1EK3Rd24z0v9exqOs94o=',
     'assets/js/start-page.js': 'sha256-CrPiT9fUzZo1UJURm03cGXx8LQlMHvO0nk+TtV99lm8=',
     'assets/js/theme.js': 'sha256-QaALidqZTWvoFISwJpEq9vk8wzP2nHx6GwPcgMSoZ8Y=',
-    'index.html': 'sha256-93pwDAkXYGqYoX2Qfi8T3ao/tPWGO89NjbqLVeOLGOw=',
+    'index.html': 'sha256-Vsv5hfVvIejrzya/JZ6ceTaBQgBvbKYgiOAeMc1A7KE=',
     'manifest.webmanifest': 'sha256-4pDaTGL94Ur3J/G4JpEst67BLCqJwQhJnpih1cIYoMU=',
   };
   // End of what tools/sw-version.js writes.

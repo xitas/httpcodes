@@ -79,7 +79,7 @@ test('a comparison has two codes in its address, and a note if it can’t be sho
 test('the title names the code', () => {
   assert.equal(Route.title(Route.parse('#404')), '404 Not Found - httpcodes');
   assert.equal(Route.title(Route.parse('#420')), '420 - httpcodes');
-  for (const hash of ['', '#4xx', '#abc']) assert.equal(Route.title(Route.parse(hash)), 'httpcodes');
+  for (const hash of ['', '#4xx', '#abc']) assert.equal(Route.title(Route.parse(hash)), 'httpcodes: HTTP status codes explained');
 });
 
 test('a link to share has the address of this page, or the public one from disk', () => {

@@ -340,6 +340,53 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* ===== Keyboard shortcuts ===== */
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialog h2 {
+  font-size: 1.125rem;
+}
+
+.dialog table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+}
+
+.dialog :is(th, td) {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.dialog th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.dialog thead th {
+  color: var(--text-muted);
+}
+
 /* "A new version is ready": always in view, and below the end of the page. */
 .update-bar {
   position: sticky;
@@ -393,6 +440,11 @@ a {
 .search kbd {
   position: absolute;
   right: 0.625rem;
+  pointer-events: none;
+}
+
+kbd {
+  display: inline-block;
   min-width: 1.5rem;
   padding: 0 0.375rem;
   background: var(--button-bg);
@@ -403,7 +455,6 @@ a {
   font-size: 0.8125rem;
   line-height: 1.375rem;
   text-align: center;
-  pointer-events: none;
 }
 
 /* The browser's own button to clear the field takes the place of the hint. */

@@ -72,6 +72,20 @@ const App = (() => {
     true,
   );
 
+  // Closing it brings the focus back to the ⋯ button.
+  $('menu-shortcuts').addEventListener('click', () => {
+    openMenu(false);
+    $('more').focus();
+    $('shortcuts').showModal();
+  });
+  $('shortcuts-close').addEventListener('click', () => $('shortcuts').close());
+  $('shortcuts').addEventListener('pointerdown', (event) => {
+    const { left, right, top, bottom } = $('shortcuts').getBoundingClientRect();
+    const isInside = event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
+    if (!isInside) $('shortcuts').close();
+  });
+  $('report').addEventListener('click', () => openMenu(false));
+
   // ===== Moving between pages =====
   // Each entry of the browser's history has an id. What it looked like when the
   // reader left it is kept under that id, and in the entry itself where that is

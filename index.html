@@ -6,8 +6,15 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <title>httpcodes</title>
-  <meta name="description" content="A reference for HTTP status codes that runs entirely in your browser.">
+  <title>httpcodes: HTTP status codes explained</title>
+  <meta name="description" content="What each HTTP status code means, when to use it and how to fix it, with a guide to the right one. Works offline and sends nothing anywhere.">
+  <link rel="canonical" href="https://xitas.github.io/httpcodes/">
+  <!-- For the preview of a shared link. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="httpcodes">
+  <meta property="og:url" content="https://xitas.github.io/httpcodes/">
+  <meta property="og:title" content="httpcodes: HTTP status codes explained">
+  <meta property="og:description" content="What each HTTP status code means, when to use it and how to fix it, with a guide to the right one. Works offline and sends nothing anywhere.">
   <!-- theme.js keeps these in step with the chosen theme. -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f2" data-bg="#f2f2f2">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1c" data-bg="#1c1c1c">
@@ -71,6 +78,8 @@
                 <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
               </div>
           </div>
+          <button type="button" class="menu-item" id="menu-shortcuts">Keyboard shortcuts</button>
+          <a class="menu-item" id="report" href="https://github.com/xitas/httpcodes/issues/new" target="_blank" rel="noopener noreferrer"><span>Report a mistake <span class="sr-only">(opens a new tab)</span></span><span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </header>
@@ -117,6 +126,23 @@
     </div>
     <p class="sr-only" id="announce" role="status"></p>
   </div>
+
+  <dialog class="dialog" id="shortcuts" aria-labelledby="shortcuts-title">
+    <div class="dialog-head">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <button type="button" class="button small" id="shortcuts-close">Close</button>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><kbd>/</kbd></th><td>Goes to the search</td></tr>
+        <tr><th scope="row"><kbd>↓</kbd> <kbd>↑</kbd></th><td>Move through the results</td></tr>
+        <tr><th scope="row"><kbd>Enter</kbd></th><td>Opens the result, or the best one from the search field</td></tr>
+        <tr><th scope="row"><kbd>Escape</kbd></th><td>Clears the search</td></tr>
+      </tbody>
+    </table>
+    <p class="note" id="app-version">httpcodes 0.0.0</p>
+  </dialog>
 
   <script src="assets/js/data/1xx.js"></script>
   <script src="assets/js/data/2xx.js"></script>

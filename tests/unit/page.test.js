@@ -23,14 +23,40 @@ test('the page has no inline handlers or styles', () => {
   assert.doesNotMatch(html, /\s(?:on[a-z]+|style)=/i);
 });
 
+// The only addresses outside: where the page is, and where to report a mistake.
+const OUTSIDE = ['https://xitas.github.io/httpcodes/', 'https://github.com/xitas/httpcodes/issues/new'];
+
 test('the page only points to its own files', () => {
-  const addresses = [...html.matchAll(/\s(?:src|href)="([^"]*)"/g)].map(([, address]) => address).filter((address) => !address.startsWith('#'));
+  const addresses = [...html.matchAll(/\s(?:src|href)="([^"]*)"/g)].map(([, address]) => address).filter((address) => !address.startsWith('#') && !OUTSIDE.includes(address));
   assert.ok(addresses.length > 5);
   for (const address of addresses) {
     assert.match(address, /^assets\//);
     assert.ok(fs.existsSync(path.join(ROOT, address)), address);
   }
   assert.doesNotMatch(read('assets/css/style.css') + read('assets/css/tokens.css'), /url\(|@import/);
+});
+
+test('shared links have a title, a description and an address', () => {
+  const content = (name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`))?.[1];
+  const title = html.match(/<title>([^<]*)<\/title>/)[1];
+  assert.equal(content('og:title'), title);
+  assert.equal(content('og:description'), content('description'));
+  assert.ok(content('description').length <= 160);
+  assert.equal(content('og:url'), OUTSIDE[0]);
+  assert.ok(html.includes(`<link rel="canonical" href="${OUTSIDE[0]}">`));
+  assert.ok(read('assets/js/route.js').includes(`PUBLIC_URL = '${OUTSIDE[0]}'`));
+  assert.ok(read('assets/js/route.js').includes(`START_TITLE = '${title}'`));
+});
+
+test('the page and the README have the same keyboard shortcuts, and the page has the version', () => {
+  const plain = (text) => text.replace(/<[^>]+>|`/g, '').trim();
+  const inPage = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/g)].map(([, key, what]) => [plain(key), plain(what)]);
+  const table = read('README.md').match(/## Keyboard[^]*?\| --- \| --- \|\r?\n([^]*?)\r?\n\r?\n/)[1];
+  assert.deepEqual(table.split(/\r?\n/).map((row) => row.split('|').slice(1, 3).map(plain)), inPage);
+  assert.ok(inPage.length > 3);
+  const { version } = JSON.parse(read('package.json'));
+  assert.equal(JSON.parse(read('package-lock.json')).version, version);
+  assert.ok(html.includes(`id="app-version">httpcodes ${version}<`));
 });
 
 test('the page loads every script once', () => {

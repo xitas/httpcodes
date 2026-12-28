@@ -104,6 +104,7 @@ const Search = (() => {
     const inSearch = (event) => event.target === $('search') || $('results').contains(event.target);
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (document.querySelector('dialog[open]')) return; // Has the keys for itself.
       if (event.key === '/' && !Dom.isTyping(event.target)) {
         event.preventDefault();
         $('search').focus();

@@ -117,3 +117,40 @@ test('does not start inside another page', async ({ page, baseURL }) => {
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(frame.getByRole('button')).toHaveCount(0);
 });
+
+test('shows the keyboard shortcuts, and where to report a mistake', async ({ page }) => {
+  await page.goto('./#404');
+  const search = page.getByLabel('Search for');
+  const more = page.getByRole('button', { name: 'More actions' });
+  const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await search.fill('timeout');
+  const open = async () => {
+    await more.click();
+    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+    await expect(dialog).toContainText('Goes to the search');
+    await expect(page.locator('#more-menu')).toBeHidden();
+  };
+  // Escape closes only the dialog, and the search keys wait behind it.
+  await open();
+  await page.keyboard.press('/');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(more).toBeFocused();
+  await expect(search).toHaveValue('timeout');
+  await open();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await open();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+
+  // The link is not followed, because tests stay on this computer.
+  await page.evaluate(() => window.addEventListener('click', (event) => event.target.closest('#report') && event.preventDefault()));
+  await more.click();
+  const report = page.getByRole('link', { name: 'Report a mistake (opens a new tab)' });
+  await expect(report).toHaveAttribute('href', 'https://github.com/xitas/httpcodes/issues/new');
+  await expect(report).toHaveAttribute('target', '_blank');
+  await expect(report).toHaveAttribute('rel', 'noopener noreferrer');
+  await report.click();
+  await expect(page.locator('#more-menu')).toBeHidden();
+});

@@ -5,6 +5,7 @@
 const Route = (() => {
   const PUBLIC_URL = 'https://xitas.github.io/httpcodes/';
   const APP = 'httpcodes';
+  const START_TITLE = 'httpcodes: HTTP status codes explained'; // The same as in the page.
   const NOTE_LENGTH = 40;
 
   // The reader's text for a note, not too long.
@@ -59,7 +60,7 @@ const Route = (() => {
     }
     if (view === 'compare') return codes.includes(null) ? `Compare two codes - ${APP}` : `${codes[0]} and ${codes[1]} compared - ${APP}`;
     if (view === 'code') return `${code} ${Codes.byCode(code).name} - ${APP}`;
-    return view === 'missing' ? `${code} - ${APP}` : APP;
+    return view === 'missing' ? `${code} - ${APP}` : START_TITLE;
   }
 
   // The address to give to others, for its part from the # on. A file on this computer opens nowhere else.
