@@ -56,6 +56,7 @@ const CodePage = (() => {
   const PARTS = {
     meaning: (entry) => section('meaning', 'What it means', ...paragraphs(entry.explanation)),
     use: (entry) => section('use', 'When to use it', uses(entry)),
+    never: ({ neverSend: { reason, instead } }) => section('never', 'Never send this code', ...paragraphs([reason, instead])),
     causes: (entry) => section('causes', 'Common causes', points(entry.causes)),
     fix: (entry) => section('fix', 'How to fix it', ...fixes(entry)),
     example: (entry) => section('example', 'Example', ...example(entry)),

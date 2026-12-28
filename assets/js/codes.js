@@ -16,6 +16,9 @@
 //   short         one sentence
 //   explanation   paragraphs
 //   useWhen, avoidWhen, causes   lists of sentences
+//   neverSend     { reason, instead } for a code that no reader should send: why,
+//                 and what to use. It takes the place of useWhen and avoidWhen,
+//                 which are empty then
 //   tips          { client, server }, lists of sentences
 //   example       { request, response, note }: raw messages, where a line break
 //                 stands for CRLF; response is null if none is sent

@@ -22,7 +22,7 @@ const block = (text) => ['```http', text, '```', ''];
 const quoted = (texts) => texts.map((text) => `“${plain(text)}”`).join(', ');
 
 function describe(entry, related) {
-  const { code, name, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, causes, tips, example, headers, caching, retry } = entry;
+  const { code, name, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, caching, retry } = entry;
   const facts = [`Kind: ${kind}${common ? ', common' : ''}`];
   if (unnamed) facts.push('No official name: the name here only describes it');
   if (usedBy) facts.push(`Used by: ${plain(usedBy)}`);
@@ -39,6 +39,7 @@ function describe(entry, related) {
     ...explanation.flatMap((text) => [plain(text), '']),
     ...list('Use it when', useWhen.map(plain)),
     ...list('Don’t use it when', avoidWhen.map(plain)),
+    ...(neverSend ? list('Never send this code', [plain(neverSend.reason), plain(neverSend.instead)]) : []),
     ...list('Common causes', causes.map(plain)),
     ...list('If you call the API', tips.client.map(plain)),
     ...list('If you run the server', tips.server.map(plain)),

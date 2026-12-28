@@ -74,6 +74,8 @@ test('from the start page to a code and back, with scroll and focus', async ({ p
   await page.getByText('25 unofficial codes').click();
   await tile(520).click();
   await expect(page.getByText('Used by: Cloudflare.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Never send this code' })).toContainText('In your own gateway, use 502.');
+  await expect(page.getByRole('heading', { name: 'When to use it' })).toBeHidden();
   await page.goBack();
   await expect(tile(520)).toBeFocused();
   await expect(button('Back')).toBeHidden();

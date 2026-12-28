@@ -102,9 +102,12 @@ const isSentence = (value, longest) => {
 };
 const FIELDS = ['code', 'name', 'kind', 'aka', 'words', 'source', 'short', 'explanation', 'useWhen', 'avoidWhen', 'causes', 'tips', 'example', 'headers', 'cacheable', 'caching', 'retry', 'confused'];
 
+// Out of use, only for the log, or the own code of one product.
+const NEVER_SEND = [305, 306, 419, 430, 440, 449, 460, 463, 464, 494, 495, 496, 497, 499, 510, 520, 521, 522, 523, 524, 525, 526, 530, 561, 562, 599];
+
 test('every field is there, with a length that fits', () => {
   each(all, (entry) => {
-    const optional = ['common', 'sends', ...(entry.kind === 'unofficial' ? ['usedBy', 'unnamed'] : [])];
+    const optional = ['common', 'sends', 'neverSend', ...(entry.kind === 'unofficial' ? ['usedBy', 'unnamed'] : [])];
     for (const field of FIELDS) assert.ok(field in entry, `${field} is missing`);
     for (const field of Object.keys(entry)) assert.ok(FIELDS.includes(field) || optional.includes(field), `${field} is unknown`);
 
@@ -122,10 +125,18 @@ test('every field is there, with a length that fits', () => {
       assert.equal(new Set(texts).size, texts.length);
     };
     list(entry.explanation, [common ? 3 : 2, 4], 520);
-    // Nobody should send the others on purpose.
-    const isForUse = entry.kind === 'official' || entry.kind === 'temporary';
-    list(entry.useWhen, [isForUse ? 1 : 0, 5], 220);
-    list(entry.avoidWhen, [common ? 2 : 1, 5], 240);
+    if (NEVER_SEND.includes(entry.code)) {
+      assert.deepEqual(Object.keys(entry.neverSend), ['reason', 'instead']);
+      isSentence(entry.neverSend.reason, 220);
+      isSentence(entry.neverSend.instead, 220);
+      assert.deepEqual([entry.useWhen, entry.avoidWhen], [[], []]);
+    } else {
+      assert.ok(!('neverSend' in entry));
+      const isForUse = entry.kind === 'official' || entry.kind === 'temporary';
+      list(entry.useWhen, [isForUse ? 1 : 0, 5], 220);
+      list(entry.avoidWhen, [common ? 2 : 1, 5], 240);
+      for (const text of entry.avoidWhen) assert.doesNotMatch(text, /^Always/);
+    }
     list(entry.causes, [common ? 3 : 1, 6], 220);
     list(entry.tips.client, [common ? 2 : 1, 6], 300);
     list(entry.tips.server, [common ? 2 : 1, 6], 300);

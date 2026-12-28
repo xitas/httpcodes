@@ -376,7 +376,8 @@ Content-Length: 36
       'It was never widely used. The document was moved to the status “Historic”, and the official list calls the code obsoleted.',
     ],
     useWhen: [],
-    avoidWhen: ['Always. If the request lacks something, use 400, 403 or 428.'],
+    avoidWhen: [],
+    neverSend: { reason: 'It belongs to an experiment that was never widely used, and clients do not know it.', instead: 'If the request lacks something, use 400, 403 or 428.' },
     causes: ['A server uses the number for a meaning of its own.'],
     tips: {
       client: ['Read the body, and treat the code like a 500.'],

@@ -773,7 +773,7 @@ Please send the request without the Expect header.`,
       'A few real services send it to requests that they do not want, for example from bots. It has no agreed meaning there.',
     ],
     useWhen: [],
-    avoidWhen: ['Anything serious. Clients cannot know what you mean. Use 403 or 429 for unwanted requests.'],
+    avoidWhen: ['You mean it seriously. Clients cannot know what it stands for. Use 403 or 429 for unwanted requests.'],
     causes: ['A joke or a hidden extra in a website.', 'A service refuses automatic requests this way.'],
     tips: {
       client: ['If a real service sends it, it probably takes you for a bot. Slow down, and read its rules.'],

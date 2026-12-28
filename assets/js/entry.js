@@ -34,10 +34,11 @@ const Entry = (() => {
 
   // The sections that have content, in the order of the page.
   function sections(entry, related) {
-    const { explanation, useWhen, avoidWhen, causes, tips, example, headers, aka } = entry;
+    const { explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, aka } = entry;
     return Object.entries({
       meaning: explanation.length,
       use: useWhen.length + avoidWhen.length,
+      never: neverSend,
       causes: causes.length,
       fix: tips.client.length + tips.server.length,
       example: example.request,

@@ -44,6 +44,7 @@ test('the remarks say who uses a code, that it has no name, and what clients get
 test('sections without content are left out', () => {
   assert.deepEqual(sections(401), ['meaning', 'use', 'causes', 'fix', 'example', 'headers', 'again', 'confused', 'source']);
   assert.deepEqual(sections(422), ['meaning', 'use', 'causes', 'fix', 'example', 'headers', 'again', 'confused', 'aka', 'source']);
+  assert.deepEqual(sections(463).slice(0, 3), ['meaning', 'never', 'causes']);
   const none = { ...Codes.byCode(404), explanation: [], useWhen: [], avoidWhen: [], causes: [], tips: { client: [], server: [] }, headers: [], aka: [] };
   assert.deepEqual(Entry.sections(none, []), ['example', 'again', 'source']);
   for (const { code, headers } of Codes.all) assert.equal(sections(code).includes('headers'), headers.length > 0);
