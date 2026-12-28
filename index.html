@@ -11,7 +11,9 @@
   <!-- theme.js keeps these in step with the chosen theme. -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f2" data-bg="#f2f2f2">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1c" data-bg="#1c1c1c">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <!-- Fetches all scripts at once. They still run in order, at the end of the page. -->
@@ -46,8 +48,8 @@
   <div class="app" id="app">
     <header class="site-header">
       <a class="brand" href="#" aria-label="httpcodes, start page">
-        <!-- A placeholder until the app has its own logo: a request and its response. The same drawing is in assets/icons/favicon.svg. -->
-        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 12h16M19.5 7.5 24 12l-4.5 4.5M24 21H8M12.5 16.5 8 21l4.5 4.5" class="logo-lines"/></svg>
+        <!-- The arrows of assets/icons/icon.svg: a request and its response. -->
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 11h18M21 7l4 4-4 4M25 21H7M11 17l-4 4 4 4" class="logo-lines"/></svg>
         <span class="site-title">httpcodes</span>
       </a>
       <div class="search" role="search">
@@ -61,6 +63,7 @@
         <button type="button" id="more" class="icon-button" aria-label="More actions" title="More actions" aria-expanded="false" aria-controls="more-menu">⋯</button>
         <div id="more-menu" class="menu" hidden>
           <a class="menu-item not-wide" href="#choose" data-place="menu">Which code should I return?</a>
+          <button type="button" class="menu-item" id="install" hidden>Install app</button>
           <div class="menu-item"><span aria-hidden="true">Theme</span>
               <div class="theme-switch" role="group" aria-label="Theme">
                 <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System theme" title="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg></button>
@@ -108,6 +111,10 @@
       <article class="code" id="code" aria-label="Status code"></article>
     </main>
     <noscript><p class="notice">httpcodes needs JavaScript to show the codes. It sends nothing anywhere.</p></noscript>
+    <div class="update-bar" id="update-bar" hidden>
+      <span>A new version is ready</span>
+      <button type="button" class="button small" id="update-reload">Reload</button>
+    </div>
     <p class="sr-only" id="announce" role="status"></p>
   </div>
 

@@ -1,7 +1,7 @@
 'use strict';
 
-// Measures the size of the first load, the time until the page can be used, and
-// the time that a key in the search takes, in Playwright's Chromium.
+// Measures the size of the first load, the time until the page can be used, on a
+// first and on a repeat visit, and the time that a key in the search takes, in Playwright's Chromium.
 // Usage: node tools/perf.js
 const { chromium } = require('@playwright/test');
 const { createServer, listen } = require('./serve.js');
@@ -15,10 +15,17 @@ const TYPED = ['404', 'too mnay requests', 'not logged in', 'internal server err
 const middle = (list) => list.toSorted((a, b) => a - b)[Math.floor(list.length / 2)];
 const percentile95 = (list) => list.toSorted((a, b) => a - b)[Math.ceil(list.length * 0.95) - 1];
 
-// One visit with nothing cached. "Usable" is when the codes are there and the
-// search works.
-async function load(browser, url, slow) {
+// A visit with nothing saved, and another one after it. "Usable" is when the
+// codes are there and the search works.
+async function visitTwice(browser, url, slow) {
   const context = await browser.newContext();
+  const first = await visit(context, url, slow);
+  const { usable } = await visit(context, url, slow);
+  await context.close();
+  return { ...first, again: usable };
+}
+
+async function visit(context, url, slow) {
   const page = await context.newPage();
   const devtools = await context.newCDPSession(page);
   await devtools.send('Network.enable');
@@ -35,14 +42,17 @@ async function load(browser, url, slow) {
   await page.goto(url, { waitUntil: 'commit' });
   const usable = await (await page.waitForFunction(() => document.documentElement?.dataset.ready && performance.now())).jsonValue();
   await page.waitForLoadState('load');
-  await context.close();
-  return { usable, bytes, requests };
+  const loaded = { bytes, requests };
+  // The service worker saves its files after that, for the next visit.
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+  await page.close();
+  return { usable, ...loaded };
 }
 
 // Types letter by letter. Times the search itself, and the search with showing
 // its results, up to the finished layout.
 async function type(browser, url, slow) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
   await page.goto(url);
   if (slow) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN });
   const times = await page.evaluate((typed) => {
@@ -76,10 +86,11 @@ async function main() {
     for (const slow of [false, true]) {
       const where = slow ? `on Slow 4G with a ${SLOWDOWN} times slower processor` : 'on this computer';
       const visits = [];
-      for (let i = 0; i < LOADS; i++) visits.push(await load(browser, url, slow));
+      for (let i = 0; i < LOADS; i++) visits.push(await visitTwice(browser, url, slow));
       const { bytes, requests } = visits[0];
       if (!slow) console.log(`First load: ${Math.round(bytes / 1000)} KB compressed, ${requests} files`);
-      console.log(`Usable after ${(middle(visits.map(({ usable }) => usable)) / 1000).toFixed(2)} s, ${where}`);
+      const seconds = (key) => (middle(visits.map((each) => each[key])) / 1000).toFixed(2);
+      console.log(`Usable after ${seconds('usable')} s, at a repeat visit after ${seconds('again')} s, ${where}`);
       const { search, shown } = await type(browser, url, slow);
       const line = (times) => `${middle(times).toFixed(1)} ms, 95% under ${percentile95(times).toFixed(1)} ms`;
       console.log(`A key in the search: ${line(search)}; with the results shown: ${line(shown)}, ${slow ? 'with the slower processor' : where}`);

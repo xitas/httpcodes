@@ -33,7 +33,7 @@ async function main() {
     await Promise.all(
       Object.entries(SIZES).flatMap(([size, options]) =>
         ['light', 'dark'].map(async (colorScheme) => {
-          const page = await browser.newPage({ ...options, colorScheme });
+          const page = await browser.newPage({ ...options, colorScheme, serviceWorkers: 'block' });
           for (const [name, { hash, query, opens, only }] of Object.entries(SCREENS)) {
             if (only && only !== size) continue;
             await page.goto('about:blank');

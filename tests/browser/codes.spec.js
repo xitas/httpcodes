@@ -61,8 +61,8 @@ test('from the start page to a code and back, with scroll and focus', async ({ p
   await expect(button('Back')).toBeHidden();
 });
 
-test('the position survives a reload', async ({ page }) => {
-  const { title, tile } = parts(page);
+test('the position and the search survive a reload', async ({ page }) => {
+  const { search, title, tile, results } = parts(page);
   await page.goto('./');
   await tile(504).scrollIntoViewIfNeeded();
   const before = await scrollOf(page);
@@ -73,6 +73,17 @@ test('the position survives a reload', async ({ page }) => {
   await page.goBack();
   await expect(tile(504)).toBeFocused();
   await expect.poll(() => scrollOf(page)).toBe(before);
+
+  // So does the search, with the place on the page.
+  await page.setViewportSize(DESKTOP);
+  await search.fill('timeout');
+  await results.nth(1).click();
+  await expect(title).toHaveText('408 Request Timeout');
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await page.reload();
+  await expect(search).toHaveValue('timeout');
+  await expect(results.nth(1)).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => scrollOf(page)).toBe(200);
 });
 
 test('addresses open groups, missing numbers and the start page', async ({ page }) => {

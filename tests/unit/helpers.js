@@ -21,6 +21,7 @@ const FILES = {
   Favorites: 'favorites.js',
   Route: 'route.js',
   Settings: 'settings.js',
+  SwCore: 'sw-core.js',
   Theme: 'theme.js',
 };
 

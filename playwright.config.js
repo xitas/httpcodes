@@ -12,7 +12,8 @@ module.exports = defineConfig({
   forbidOnly: Boolean(process.env.CI),
   timeout: 30_000,
   reporter: 'list',
-  use: { baseURL: url, trace: 'retain-on-failure', actionTimeout: 10_000 },
+  // Saved files could hide a change. offline.spec.js allows the service worker.
+  use: { baseURL: url, serviceWorkers: 'block', trace: 'retain-on-failure', actionTimeout: 10_000 },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'firefox', use: { browserName: 'firefox' } },

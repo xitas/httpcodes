@@ -11,9 +11,8 @@ A reference for HTTP status codes that runs entirely in your browser. It has the
 - **Unofficial codes** of nginx, Cloudflare, AWS and others, clearly marked, with who uses them.
 - **Favorites**, and copying a code, its link or its example.
 - **Links:** `#404` opens a code, `#4xx` a category, `#unofficial` the unofficial codes, `#choose` the questions and `#compare/401-403` a comparison.
+- **Offline use** after the first visit, and installing as an app.
 - Light and dark themes, and a layout for phones.
-
-Planned: offline use.
 
 ## Keyboard
 
@@ -23,6 +22,12 @@ Planned: offline use.
 | `↓` `↑` | Move through the results |
 | `Enter` | Opens the result, or the best one from the search field |
 | `Escape` | Clears the search |
+
+## Offline use and installing
+
+After the first visit, everything works without a network, also when you open an address such as `#404` directly. The browser saves only the app's own files for this. A new version waits until you press **Reload** in the bar at the bottom, and you stay on the same page. Opened from a file on disk, the page works the same, but without this.
+
+To install httpcodes as an app, choose **Install app** in the ⋯ menu, which is there when the browser offers it. On iPhone and iPad, tap Share, then Add to Home Screen.
 
 ## Privacy
 
@@ -37,18 +42,22 @@ npm ci
 npx playwright install chromium firefox
 ```
 
+**After changing any file that the page loads, run `node tools/sw-version.js`.** It gives the offline copy a new version, and `npm test` fails until you do. The local server is saved for offline use too, so press **Reload** on the page to see your change.
+
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the icons, the manifest, the offline files, addresses, favorites, the local server, the CI workflow, the content of every code, the questions, the comparisons, the search and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
-| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying and phones, over a local server and from `file://` |
+| `npm run test:browser` | Page tests in Chromium and Firefox: every code, moving back and forth, search, the questions, comparisons, favorites, copying, phones, offline use and installing, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
 | `npm run screenshots` | Screenshots of the main screens in both themes, into `screenshots/` (not committed) |
-| `npm run perf` | Measures the first load, the time until the page is usable, and the search |
+| `npm run perf` | Measures the first load, the time until the page is usable at a first and a repeat visit, and the search |
 | `npm run content` | The content of all codes in one file for reviewing, `screenshots/content.md` (not committed) |
 | `npm run registry` | Refreshes `tests/registry.json`, the copy of IANA's list of status codes that the tests use. Needs the network |
+| `node tools/sw-version.js` | Updates the list of files for offline use, with their checksums and version, after changing a file |
+| `node tools/make-icons.js` | Draws every icon from `assets/icons/icon.svg` |
 | `node tools/csp-hash.js` | Updates the page's policy after changing an inline script |
 
 **Time limits.** `npm test` stays under 15 seconds, each browser's suite on Windows under 2 minutes, `npm run test:slow` under 5 minutes, and each CI job under 5 minutes.
@@ -57,8 +66,9 @@ npx playwright install chromium firefox
 
 | | |
 | --- | --- |
-| First load, with all content | 102 KB compressed, 27 files |
+| First load, with all content | 103 KB compressed, 27 files |
 | Usable on "Slow 4G" with a 4 times slower processor | about 4.5 s from the local server, 2.5 s over HTTP/2, as on GitHub Pages |
+| The same at a repeat visit | about 0.5 s, from the saved files |
 | A key in the search, with its results shown | about 1.4 ms; 9.4 ms with the slower processor |
 
 ### Docker (Linux browsers)

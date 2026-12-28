@@ -190,9 +190,13 @@ const App = (() => {
     if (!state?.id) window.history.replaceState({ id: entryId, isInside: true }, '');
     render({ look: looks.get(entryId) ?? state?.look });
   });
-  window.addEventListener('pagehide', () => {
+  function keepLook() {
     window.history.replaceState({ ...window.history.state, look: takeLook(looks.get(entryId)?.focus) }, '');
-  });
+  }
+  // At a reload, browsers no longer keep what is written on "pagehide". Phones
+  // don't always have the other event.
+  window.addEventListener('beforeunload', keepLook);
+  window.addEventListener('pagehide', keepLook);
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href^="#"]');
@@ -253,5 +257,27 @@ const App = (() => {
   window.history.replaceState({ ...state, id: entryId }, '');
   render({ look: state?.look, isFirst: true });
   document.documentElement.dataset.ready = 'true';
+
+  // What offline use needs comes after everything else, so that the first visit
+  // doesn't wait for it. From a file on disk there is no offline use.
+  function startPwa() {
+    const script = document.createElement('script');
+    script.src = 'assets/js/pwa.js';
+    script.addEventListener('load', () =>
+      Pwa.create(
+        { updateBar: $('update-bar'), updateReload: $('update-reload'), installItem: $('install') },
+        {
+          onUpdate: () => Dom.announce('A new version is ready'),
+          onReload: keepLook,
+          onInstall() {
+            openMenu(false);
+            $('more').focus();
+          },
+        },
+      ),
+    );
+    document.body.append(script);
+  }
+  if (window.location.protocol !== 'file:') window.addEventListener('load', startPwa);
   return {};
 })();
