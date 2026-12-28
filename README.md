@@ -27,13 +27,14 @@ npx playwright install chromium firefox
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the local server, the CI workflow and this README |
+| `npm test` | Unit tests in Node: the settings, the theme and its contrast, the page and its policy, the local server, the CI workflow, the copy of the official list of codes and this README |
 | `npm run test:slow` | The real server, with every file of the repository |
 | `npm run test:browser` | Page tests in Chromium and Firefox, over a local server and from `file://` |
 | `npm run test:browser:chromium` | The page tests in Chromium only |
 | `npm run test:browser:firefox` | The page tests in Firefox only |
 | `npm run serve` | The local server: the site under `/httpcodes/`, wrong-case paths rejected like GitHub Pages |
 | `npm run screenshots` | Screenshots in both themes, into `screenshots/` (not committed) |
+| `npm run registry` | Refreshes `tests/registry.json`, the copy of IANA's list of status codes that the tests use. Needs the network |
 | `node tools/csp-hash.js` | Updates the page's policy after changing an inline script |
 
 **Time limits.** `npm test` stays under 15 seconds, each browser's suite on Windows under 2 minutes, `npm run test:slow` under 5 minutes, and each CI job under 5 minutes.
