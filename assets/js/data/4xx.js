@@ -157,7 +157,7 @@ Content-Length: 85
 {"error":"missing_right","message":"You need the right \\"users:delete\\" to do this."}`,
     },
     headers: [
-      { name: 'Authorization', why: 'In the request, it tells the server who asks. Here it was accepted, but the rights were not enough.' },
+      { name: 'Authorization', why: 'In the request, it tells the server who asks. The credentials may be fine but the rights not enough, or something else refused the request.' },
       { name: 'WWW-Authenticate', why: 'Optional here. For OAuth tokens it can say “insufficient_scope” and name the scope that is needed.' },
     ],
     cacheable: false,
@@ -230,7 +230,7 @@ Content-Length: 79
     causes: ['The client sent GET instead of POST, or the other way around.', 'A redirect turned a POST into a GET.', 'The web server does not pass PUT or DELETE to the application.', 'A form points to a page that is only a file.', 'A slash at the end leads to another route.'],
     tips: {
       client: ['Read the Allow header.', 'If you sent POST but the log shows GET, look for a 301 or 302 on the way.'],
-      server: ['Send Allow with the real list. Most frameworks can do it.', 'If the application never sees the request, check the web server. On IIS, for example, a WebDAV module can take PUT and DELETE.', 'Answer OPTIONS, or browsers cannot call the address from another origin.'],
+      server: ['Send Allow with the real list. Most frameworks can do it.', 'If the application never sees the request, check the web server. On IIS, for example, a WebDAV module can take PUT and DELETE.', 'Answer OPTIONS if pages from another origin call the address with PUT, DELETE or a JSON body. Browsers check such requests first (a preflight). A simple GET does not need it.'],
     },
     example: {
       request: `DELETE /v1/reports/2025 HTTP/1.1
