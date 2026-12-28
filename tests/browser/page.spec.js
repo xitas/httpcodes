@@ -98,15 +98,11 @@ async function checkPage(context, url, networkUrl) {
   });
 }
 
-test('works served and from disk, and sends nothing anywhere', async ({ browser, baseURL }) => {
-  for (const url of [baseURL, FILE_URL]) {
-    await test.step(new URL(url).protocol, async () => {
-      const context = await browser.newContext();
-      await checkPage(context, url, baseURL);
-      await context.close();
-    });
-  }
-});
+for (const where of ['served', 'from disk']) {
+  test(`works ${where}, and sends nothing anywhere`, async ({ context, baseURL }) => {
+    await checkPage(context, where === 'served' ? baseURL : FILE_URL, baseURL);
+  });
+}
 
 test('does not start inside another page', async ({ page, baseURL }) => {
   await page.setContent(`<!DOCTYPE html><iframe src="${baseURL}#x" width="800" height="400" title="Embedded"></iframe>`);
