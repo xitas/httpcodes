@@ -43,8 +43,21 @@ const CodePage = (() => {
     return [choice, ...lists.values()];
   }
 
+  // A box with long lines scrolls. It gets the focus only then, so that the arrow
+  // keys can scroll it and Tab doesn't stop there for nothing.
+  const boxes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+
   function example({ example: { request, response, note } }) {
-    const message = (title, text) => make('figure', { class: 'message' }, make('figcaption', {}, title), make('pre', {}, make('code', {}, text)));
+    const message = (title, text) => {
+      const box = make('pre', { role: 'group', 'aria-label': title }, make('code', {}, text));
+      boxes.observe(box);
+      return make('figure', { class: 'message' }, make('figcaption', {}, title), box);
+    };
     return [
       message('Request', request),
       ...(response === null ? [] : [message('Response', response)]),
@@ -68,7 +81,7 @@ const CodePage = (() => {
     source: (entry) => section('source', 'Source', make('p', {}, sourceLink(entry.source))),
   };
 
-  const heading = (number, ...rest) => make('h1', { id: 'code-title', tabindex: '-1' }, make('span', { class: 'title-number' }, String(number)), ...rest);
+  const heading = (number, name = null) => make('h1', { id: 'code-title', tabindex: '-1' }, make('span', { class: 'title-number' }, String(number)), ...(name === null ? [] : [' ', make('span', { class: 'title-name' }, name)]));
 
   function backButton(onBack) {
     const button = make('button', { type: 'button', class: 'button ghost back', 'aria-label': 'Back' }, Dom.icon('back'), make('span', { class: 'label' }, 'Back'));
@@ -86,11 +99,13 @@ const CodePage = (() => {
     const entry = Codes.byCode(code);
     const related = Codes.related(code);
     const remarks = Entry.remarks(entry);
+    const { main, side } = Entry.sections(entry, related);
+    const column = (names) => make('div', {}, ...names.map((name) => PARTS[name](entry, related)));
     $('code').replaceChildren(
       make(
         'header',
         { class: 'code-head' },
-        make('div', { class: 'code-title' }, heading(code, ' ', entry.name), ...[Lists.badge(entry)].filter(Boolean)),
+        make('div', { class: 'code-title' }, heading(code, entry.name), ...[Lists.badge(entry)].filter(Boolean)),
         make('p', { class: 'lead' }, entry.short),
         ...(remarks.length ? [make('p', { class: 'note remarks' }, remarks.join(' '))] : []),
       ),
@@ -104,7 +119,7 @@ const CodePage = (() => {
       ),
       make('p', { class: 'note save-note', hidden: true }, 'This browser doesn’t let the page save anything. Favorites stay until you close the page.'),
       make('dl', { class: 'facts' }, ...Entry.facts(entry).map(({ label, value }) => make('div', {}, make('dt', {}, label), ' ', make('dd', {}, value)))),
-      ...Entry.sections(entry, related).map((name) => PARTS[name](entry, related)),
+      make('div', { class: 'code-columns' }, column(main), column(side)),
     );
   }
 

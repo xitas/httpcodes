@@ -662,7 +662,10 @@ a {
 }
 
 .title-number {
+  margin-right: 0.125em;
+  font-size: 1.6em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .lead {
@@ -714,7 +717,17 @@ a {
   font-weight: 600;
 }
 
+/* The parts of a code: one column, or two next to each other. */
+.code-columns,
+.code-columns > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+
 .part {
+  min-width: 0;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
@@ -769,8 +782,7 @@ a {
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-x: auto;
 }
 
 .message code {
@@ -867,6 +879,22 @@ a {
 
   .only-back {
     display: none !important;
+  }
+}
+
+/* Room for the parts in two columns, next to the list. */
+@media (min-width: 75rem) {
+  .code {
+    max-width: none;
+  }
+
+  .code-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1111,7 +1139,9 @@ a {
     padding: 0.625rem 0.25rem;
   }
 
-  .code {
+  .code,
+  .code-columns,
+  .code-columns > div {
     gap: 0.875rem;
   }
 

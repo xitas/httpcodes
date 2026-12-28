@@ -298,6 +298,46 @@ test('Escape closes the open menu first, and only then clears the search', async
   await expect(title).toHaveText('504 Gateway Timeout');
 });
 
+test('wide windows show a code in two columns, and long lines scroll in their box', async ({ page }) => {
+  const { title } = parts(page);
+  const names = ['What it means', 'When to use it', 'Common causes', 'How to fix it', 'Retrying and caching', 'Example', 'Easily confused with', 'Headers that matter', 'Source'];
+  const headings = page.locator('#code h2');
+  const boxOf = (name) => page.getByRole('region', { name, exact: true }).boundingBox();
+  const isTooWide = () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('./#401');
+  await expect(headings).toHaveText(names);
+  const [meaning, retrying, example] = await Promise.all(['What it means', 'Retrying and caching', 'Example'].map(boxOf));
+  expect(example.y).toBe(meaning.y);
+  expect(example.x).toBeGreaterThan(meaning.x + meaning.width);
+  expect(retrying.x).toBe(meaning.x);
+  const [use, avoid] = await Promise.all(['Use it when', 'Don’t use it when'].map((name) => page.getByRole('heading', { name, exact: true }).boundingBox()));
+  expect(avoid.x).toBe(use.x);
+  expect(avoid.y).toBeGreaterThan(use.y);
+  const size = (part) => title.locator(part).evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+  expect(await size('.title-number')).toBeGreaterThan(1.4 * (await size('.title-name')));
+
+  // Below that width, and on phones: one column in the same order.
+  for (const width of [1100, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => (await boxOf('Example')).x).toBe((await boxOf('What it means')).x);
+    expect((await boxOf('Example')).y).toBeGreaterThan((await boxOf('Retrying and caching')).y);
+    expect(await isTooWide()).toBe(false);
+  }
+
+  // At 320 px, the lines of this example are longer than their box.
+  const response = page.getByRole('group', { name: 'Response', exact: true });
+  await expect(response).toHaveAttribute('tabindex', '0');
+  await response.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => response.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+
+  await page.goto('./#418');
+  await expect(title).toHaveText('418 I\'m a teapot');
+  await expect(page.getByText('The official list calls it “(Unused)”.')).toBeVisible();
+});
+
 test('the filter shows one category and lets go for a code outside it', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   const { title, row } = parts(page);

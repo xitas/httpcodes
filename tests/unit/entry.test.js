@@ -36,16 +36,17 @@ test('the fact line says whether to retry, whether it is cached, and what must b
 
 test('the remarks say who uses a code, that it has no name, and what clients get', () => {
   assert.deepEqual(Entry.remarks(Codes.byCode(404)), []);
+  assert.deepEqual(Entry.remarks(Codes.byCode(418)), ['The official list calls it “(Unused)”.']);
   assert.deepEqual(Entry.remarks(Codes.byCode(463)), ['Used by: AWS Application Load Balancer.', 'No official name: the one here only describes it.']);
   assert.deepEqual(Entry.remarks(Codes.byCode(499)), ['Used by: nginx.', 'Clients never receive this number.']);
   assert.deepEqual(Entry.remarks(Codes.byCode(494)), ['Used by: nginx.', 'The status line of the answer says 400, not this number.']);
 });
 
 test('sections without content are left out', () => {
-  assert.deepEqual(sections(401), ['meaning', 'use', 'causes', 'fix', 'example', 'headers', 'again', 'confused', 'source']);
-  assert.deepEqual(sections(422), ['meaning', 'use', 'causes', 'fix', 'example', 'headers', 'again', 'confused', 'aka', 'source']);
-  assert.deepEqual(sections(463).slice(0, 3), ['meaning', 'never', 'causes']);
+  assert.deepEqual(sections(401), { main: ['meaning', 'use', 'causes', 'fix', 'again'], side: ['example', 'confused', 'headers', 'source'] });
+  assert.deepEqual(sections(422).side, ['example', 'confused', 'headers', 'aka', 'source']);
+  assert.deepEqual(sections(463).main, ['meaning', 'never', 'causes', 'fix', 'again']);
   const none = { ...Codes.byCode(404), explanation: [], useWhen: [], avoidWhen: [], causes: [], tips: { client: [], server: [] }, headers: [], aka: [] };
-  assert.deepEqual(Entry.sections(none, []), ['example', 'again', 'source']);
-  for (const { code, headers } of Codes.all) assert.equal(sections(code).includes('headers'), headers.length > 0);
+  assert.deepEqual(Entry.sections(none, []), { main: ['again'], side: ['example', 'source'] });
+  for (const { code, headers } of Codes.all) assert.equal(sections(code).side.includes('headers'), headers.length > 0);
 });

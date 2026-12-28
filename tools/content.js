@@ -22,8 +22,9 @@ const block = (text) => ['```http', text, '```', ''];
 const quoted = (texts) => texts.map((text) => `“${plain(text)}”`).join(', ');
 
 function describe(entry, related) {
-  const { code, name, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, caching, retry } = entry;
+  const { code, name, officialName, unnamed, kind, common, usedBy, sends, aka, words, source, short, explanation, useWhen, avoidWhen, neverSend, causes, tips, example, headers, caching, retry } = entry;
   const facts = [`Kind: ${kind}${common ? ', common' : ''}`];
+  if (officialName) facts.push(`In the official list: ${plain(officialName)}`);
   if (unnamed) facts.push('No official name: the name here only describes it');
   if (usedBy) facts.push(`Used by: ${plain(usedBy)}`);
   if (sends !== undefined) facts.push(sends === null ? 'No answer reaches the client' : `The client gets ${sends}`);

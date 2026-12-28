@@ -4,6 +4,7 @@
 // have one list of codes each. The fields of a code:
 //   code, name    the number, and the current official name (for an unofficial
 //                 code, the name that its maker or most people use)
+//   officialName  what the official list calls it, if nobody else does
 //   unnamed       true if the maker of an unofficial code gives it no name, and
 //                 the one here only describes it
 //   kind          official, temporary, unused, deprecated or unofficial
