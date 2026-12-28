@@ -2,15 +2,13 @@
 
 // Connects the page's controls to the modules behind them.
 const App = (() => {
-  const PUBLIC_URL = 'https://xitas.github.io/httpcodes/';
-
   function refuseFrame() {
     const message = document.createElement('p');
     message.textContent = 'httpcodes can’t run inside another page.';
     const link = document.createElement('a');
     link.textContent = 'Open httpcodes in its own tab';
     const { protocol, href } = window.location;
-    link.href = protocol === 'file:' ? PUBLIC_URL : href.replace(/#[^]*$/, '');
+    link.href = protocol === 'file:' ? Route.PUBLIC_URL : href.replace(/#[^]*$/, '');
     link.target = '_blank';
     link.rel = 'noopener';
     const box = document.createElement('main');
