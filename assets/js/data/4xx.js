@@ -78,7 +78,7 @@ Content-Length: 75
 {"error":"invalid_token","message":"The token has expired. Get a new one."}`,
     },
     headers: [
-      { name: 'WWW-Authenticate', why: 'Required. It names the way to sign in, and can say what was wrong with a token.' },
+      { name: 'WWW-Authenticate', required: true, why: 'Required. It names the way to sign in, and can say what was wrong with a token.' },
       { name: 'Authorization', why: 'In the request, it carries the credentials.' },
     ],
     cacheable: false,
@@ -157,7 +157,7 @@ Content-Length: 85
 {"error":"missing_right","message":"You need the right \\"users:delete\\" to do this."}`,
     },
     headers: [
-      { name: 'Authorization', why: 'In the request, it tells the server who asks. Here it was accepted, but the rights were not enough.' },
+      { name: 'Authorization', why: 'In the request, it tells the server who asks. The credentials may be fine but the rights not enough, or something else refused the request.' },
       { name: 'WWW-Authenticate', why: 'Optional here. For OAuth tokens it can say “insufficient_scope” and name the scope that is needed.' },
     ],
     cacheable: false,
@@ -230,7 +230,7 @@ Content-Length: 79
     causes: ['The client sent GET instead of POST, or the other way around.', 'A redirect turned a POST into a GET.', 'The web server does not pass PUT or DELETE to the application.', 'A form points to a page that is only a file.', 'A slash at the end leads to another route.'],
     tips: {
       client: ['Read the Allow header.', 'If you sent POST but the log shows GET, look for a 301 or 302 on the way.'],
-      server: ['Send Allow with the real list. Most frameworks can do it.', 'If the application never sees the request, check the web server. On IIS, for example, a WebDAV module can take PUT and DELETE.', 'Answer OPTIONS, or browsers cannot call the address from another origin.'],
+      server: ['Send Allow with the real list. Most frameworks can do it.', 'If the application never sees the request, check the web server. On IIS, for example, a WebDAV module can take PUT and DELETE.', 'Answer OPTIONS if pages from another origin call the address with PUT, DELETE or a JSON body. Browsers check such requests first (a preflight). A simple GET does not need it.'],
     },
     example: {
       request: `DELETE /v1/reports/2025 HTTP/1.1
@@ -244,7 +244,7 @@ Content-Length: 65
 {"error":"method_not_allowed","message":"Reports are read-only."}`,
     },
     headers: [
-      { name: 'Allow', why: 'Required. It lists the methods that work at this address.' },
+      { name: 'Allow', required: true, why: 'Required. It lists the methods that work at this address.' },
       { name: 'Cache-Control', why: 'Caches may keep a 405, although in practice they store answers to GET and HEAD only.' },
     ],
     cacheable: true,
@@ -324,7 +324,7 @@ Please sign in to the proxy.`,
       note: 'For https addresses, the client first asks the proxy for a tunnel with CONNECT.',
     },
     headers: [
-      { name: 'Proxy-Authenticate', why: 'Required. It says how to sign in to the proxy.' },
+      { name: 'Proxy-Authenticate', required: true, why: 'Required. It says how to sign in to the proxy.' },
       { name: 'Proxy-Authorization', why: 'In the next request, it carries the credentials for the proxy.' },
     ],
     cacheable: false,
@@ -773,7 +773,7 @@ Please send the request without the Expect header.`,
       'A few real services send it to requests that they do not want, for example from bots. It has no agreed meaning there.',
     ],
     useWhen: [],
-    avoidWhen: ['Anything serious. Clients cannot know what you mean. Use 403 or 429 for unwanted requests.'],
+    avoidWhen: ['You mean it seriously. Clients cannot know what it stands for. Use 403 or 429 for unwanted requests.'],
     causes: ['A joke or a hidden extra in a website.', 'A service refuses automatic requests this way.'],
     tips: {
       client: ['If a real service sends it, it probably takes you for a bot. Slow down, and read its rules.'],
@@ -1025,8 +1025,8 @@ Content-Length: 30
 Please connect with WebSocket.`,
     },
     headers: [
-      { name: 'Upgrade', why: 'Required. It names the protocol that the server wants.' },
-      { name: 'Connection', why: 'It has the value “Upgrade”, because the Upgrade header is only for this connection.' },
+      { name: 'Upgrade', required: true, why: 'Required. It names the protocol that the server wants.' },
+      { name: 'Connection', required: true, why: 'It has the value “Upgrade”, because the Upgrade header is only for this connection.' },
     ],
     cacheable: false,
     caching: 'No, not without explicit headers.',

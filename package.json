@@ -16,6 +16,7 @@
     "serve": "node tools/serve.js",
     "screenshots": "node tools/screenshots.js",
     "content": "node tools/content.js",
+    "perf": "node tools/perf.js",
     "registry": "node tools/update-registry.js"
   },
   "devDependencies": {

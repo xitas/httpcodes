@@ -289,7 +289,7 @@ Accept-Ranges: bytes
     },
     headers: [
       { name: 'Range', why: 'In the request, it names the part that the client wants.' },
-      { name: 'Content-Range', why: 'Required for a single part. It says which bytes follow and how long the whole file is.' },
+      { name: 'Content-Range', required: true, why: 'Required for a single part. It says which bytes follow and how long the whole file is.' },
       { name: 'ETag', why: 'Parts may be joined only if they come from the same version of the file.' },
       { name: 'If-Range', why: 'In the request, it prevents that parts of two versions are mixed.' },
     ],
@@ -441,8 +441,8 @@ The harbor bridge is open again.
     },
     headers: [
       { name: 'A-IM', why: 'In the request, it lists the methods that the client can apply.' },
-      { name: 'IM', why: 'It names the method that the server used.' },
-      { name: 'ETag', why: 'Required. It names the new version that the client has after it applied the changes.' },
+      { name: 'IM', required: true, why: 'It names the method that the server used.' },
+      { name: 'ETag', required: true, why: 'Required. It names the new version that the client has after it applied the changes.' },
     ],
     cacheable: false,
     caching: 'No, not without explicit headers. A cache that does not know the code must not use it for other requests.',

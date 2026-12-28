@@ -14,6 +14,9 @@ const FILES = {
   Codes5xx: 'data/5xx.js',
   CodesUnofficial: 'data/unofficial.js',
   Codes: 'codes.js',
+  Entry: 'entry.js',
+  Favorites: 'favorites.js',
+  Route: 'route.js',
   Settings: 'settings.js',
   Theme: 'theme.js',
 };
@@ -27,7 +30,11 @@ function loadScripts(names, { window = {}, document = {} } = {}) {
   return new Function('window', 'document', `${source}\nreturn { ${names.join(', ')} };`)(window, document);
 }
 
-const loadCodes = () => loadScripts(['Codes1xx', 'Codes2xx', 'Codes3xx', 'Codes4xx', 'Codes5xx', 'CodesUnofficial', 'Codes']).Codes;
+const CONTENT = ['Codes1xx', 'Codes2xx', 'Codes3xx', 'Codes4xx', 'Codes5xx', 'CodesUnofficial', 'Codes'];
+const loadCodes = () => loadScripts(CONTENT).Codes;
+
+// The content with the modules that decide what the page shows.
+const loadPage = (window = {}) => loadScripts([...CONTENT, 'Settings', 'Favorites', 'Entry', 'Route'], { window });
 
 function fakeStorage(initial = {}) {
   const items = new Map(Object.entries(initial));
@@ -39,4 +46,4 @@ function fakeStorage(initial = {}) {
   };
 }
 
-module.exports = { ROOT, loadScripts, loadCodes, fakeStorage };
+module.exports = { ROOT, loadScripts, loadCodes, loadPage, fakeStorage };

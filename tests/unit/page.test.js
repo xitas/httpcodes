@@ -9,9 +9,7 @@ const { ROOT } = require('./helpers.js');
 
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const html = read('index.html');
-// The content comes with the first screen that shows it.
 const scripts = fs.readdirSync(path.join(ROOT, 'assets', 'js'), { recursive: true }).filter((name) => name.endsWith('.js')).map((name) => `assets/js/${name.replaceAll('\\', '/')}`);
-const notYetLoaded = (name) => /\/(?:codes\.js|data\/.*)$/.test(name);
 
 // Ways to turn text into markup or code.
 const UNSAFE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|parseHTMLUnsafe|createContextualFragment|DOMParser|srcdoc)\b|\bdocument\.write|\beval\s*\(|\bFunction\s*\(|\b(?:setTimeout|setInterval)\s*\(\s*['"`]/;
@@ -35,7 +33,10 @@ test('the page only points to its own files', () => {
   assert.doesNotMatch(read('assets/css/style.css') + read('assets/css/tokens.css'), /url\(|@import/);
 });
 
-test('the page loads every script once, except the content', () => {
+test('the page loads every script once', () => {
   const loaded = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(([, address]) => address);
-  assert.deepEqual(loaded.sort(), scripts.filter((name) => !notYetLoaded(name)).sort());
+  const preloaded = [...html.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map(([, address]) => address);
+  const atTheEnd = [...html.slice(html.indexOf('<body>')).matchAll(/<script src="([^"]+)">/g)].map(([, address]) => address);
+  assert.deepEqual(preloaded, atTheEnd, 'fetched at once, in the same order');
+  assert.deepEqual(loaded.sort(), scripts.toSorted());
 });
