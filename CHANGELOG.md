@@ -2,7 +2,7 @@
 
 All notable changes to httpcodes. Versions follow [semantic versioning](https://semver.org/).
 
-## 1.0.0 — 2026-12-28
+## 1.0.0 — 2026-12-29
 
 The first release: a reference for HTTP status codes that runs entirely in the browser.
 
