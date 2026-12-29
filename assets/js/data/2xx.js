@@ -291,7 +291,7 @@ Accept-Ranges: bytes
       { name: 'Range', why: 'In the request, it names the part that the client wants.' },
       { name: 'Content-Range', required: true, why: 'Required for a single part. It says which bytes follow and how long the whole file is.' },
       { name: 'ETag', why: 'Parts may be joined only if they come from the same version of the file.' },
-      { name: 'If-Range', why: 'In the request, it prevents that parts of two versions are mixed.' },
+      { name: 'If-Range', why: 'In the request, it prevents parts of two versions from being mixed.' },
     ],
     cacheable: true,
     caching: 'Yes. A cache may store parts and join them later, but only if they come from the same version of the file.',

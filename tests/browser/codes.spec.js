@@ -12,7 +12,7 @@ test('from the start page to a code and back, with scroll and focus', async ({ p
   await page.setViewportSize(DESKTOP);
   const { title, tile, row, button } = parts(page);
   await page.goto('./');
-  await expect(page).toHaveTitle('httpcodes');
+  await expect(page).toHaveTitle('httpcodes: HTTP status codes explained');
   await expect(page.getByText('25 unofficial codes')).toBeVisible();
   await expect(tile(520)).toBeHidden();
 
@@ -213,7 +213,7 @@ test('on wide screens, results stay next to the code that was opened from them',
   await expect(results.last()).toBeFocused();
   await page.goBack();
   await page.goBack();
-  await expect(page).toHaveTitle('httpcodes');
+  await expect(page).toHaveTitle('httpcodes: HTTP status codes explained');
   await expect(results).toHaveCount(count);
   await expect(results.first()).toBeFocused();
   await page.goForward();

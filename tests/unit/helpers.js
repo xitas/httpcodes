@@ -40,14 +40,20 @@ const loadCodes = () => loadScripts(CONTENT).Codes;
 // The content with the modules that decide what the page shows.
 const loadPage = (window = {}) => loadScripts([...CONTENT, 'Settings', 'Favorites', 'Entry', 'Questions', 'Chooser', 'Compare', 'Route'], { window });
 
+// The path of every answer to the questions: [{ path, step }].
+const allAnswers = (step, path = []) =>
+  (step.answers ?? []).flatMap((answer) => {
+    const here = [...path, answer.id];
+    return [{ path: here, step: answer }, ...allAnswers(answer, here)];
+  });
+
 function fakeStorage(initial = {}) {
   const items = new Map(Object.entries(initial));
   return {
     items,
     getItem: (key) => (items.has(key) ? items.get(key) : null),
     setItem: (key, value) => void items.set(key, String(value)),
-    removeItem: (key) => void items.delete(key),
   };
 }
 
-module.exports = { ROOT, loadScripts, loadCodes, loadPage, fakeStorage };
+module.exports = { ROOT, loadScripts, loadCodes, loadPage, allAnswers, fakeStorage };

@@ -96,7 +96,7 @@ Content-Length: 83
     explanation: [
       'Between you and the application there is usually a proxy or load balancer. It is running, and it tells you that the application behind it answered with nonsense or closed the connection.',
       'So look behind the proxy: the application has crashed, is just starting, or listens on another port. The page with the 502 comes from the proxy, not from the application.',
-      'The limits to 503 and 504 are not sharp in practice. If the application refuses the connection, nginx answers 502, while other products send 503.',
+      'The line between 502, 503 and 504 is not sharp in practice. If the application refuses the connection, nginx answers 502, while other products send 503.',
     ],
     useWhen: ['You are a gateway or proxy, and the server behind you sent something that is not valid HTTP.', 'The server behind you closed the connection or refused it.'],
     avoidWhen: ['The server behind you is only too slow. Use 504.', 'You are the application itself, and your own code failed. Use 500.'],

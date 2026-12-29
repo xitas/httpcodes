@@ -575,7 +575,7 @@ Content-Length: 95
     causes: ['A photo or a video is larger than the upload limit.', 'The web server or proxy has a lower limit than the application.', 'A client sends thousands of records in one request.', 'Files in JSON as Base64 become a third larger.'],
     tips: {
       client: ['Make the file smaller, or compress it.', 'Send large amounts in parts, or use a special upload address if the API has one.', 'If the connection breaks during an upload, suspect a limit too.'],
-      server: ['Check each limit on the way: load balancer, web server (nginx: client_max_body_size), framework.', 'Write the limit into the error message and into the documentation.', 'On IIS, a too large body may appear as 404.13 instead.'],
+      server: ['Check each limit on the way: load balancer, web server (nginx: client_max_body_size), framework.', 'Write the limit into the error message and into the documentation.', 'On IIS, a body that is too large may appear as 404.13 instead.'],
     },
     example: {
       request: `POST /v1/avatars HTTP/1.1

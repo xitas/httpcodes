@@ -140,7 +140,7 @@ function build() {
   };
 }
 
-module.exports = { build, readSource, DARK };
+module.exports = { build, DARK };
 
 if (require.main === module) {
   for (const [name, bytes] of Object.entries(build())) {

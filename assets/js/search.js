@@ -104,6 +104,7 @@ const Search = (() => {
     const inSearch = (event) => event.target === $('search') || $('results').contains(event.target);
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (document.querySelector('dialog[open]')) return; // Has the keys for itself.
       if (event.key === '/' && !Dom.isTyping(event.target)) {
         event.preventDefault();
         $('search').focus();
@@ -117,7 +118,7 @@ const Search = (() => {
         const stops = [$('search'), ...links()];
         // Right after opening a result, the focus is on the heading of the code.
         // From there the arrow keys go on from that result.
-        const isOnTitle = event.target.id === 'code-title' && $('results').checkVisibility();
+        const isOnTitle = event.target.id === 'code-title' && $('results').clientHeight > 0;
         const at = isOnTitle ? stops.findIndex((stop) => stop.hasAttribute('aria-current')) : stops.indexOf(document.activeElement);
         const next = stops[at + (event.key === 'ArrowDown' ? 1 : -1)];
         if (at < 0 || !next) return;

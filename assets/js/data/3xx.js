@@ -216,7 +216,7 @@ Date: Mon, 14 Dec 2026 09:30:00 GMT`,
     short: 'Out of use. It once told the client to repeat the request through a proxy.',
     explanation: [
       'In the HTTP/1.1 of 1999, a server could answer 305 to say “ask again, but through this proxy”. The address of the proxy was in Location.',
-      'That was dangerous, because a server could lead clients through a proxy of its choice, and that proxy could read along. The code is deprecated since 2014. Do not expect today’s clients to follow it.',
+      'That was dangerous, because a server could lead clients through a proxy of its choice, and that proxy could read along. The code has been deprecated since 2014. Do not expect today’s clients to follow it.',
     ],
     useWhen: [],
     avoidWhen: [],
@@ -257,7 +257,7 @@ Content-Length: 0`,
     neverSend: { reason: 'The number has no meaning today.', instead: 'Use a redirect that exists: 301, 302, 303, 307 or 308.' },
     causes: ['A mistake in a server or a test.'],
     tips: {
-      client: ['Treat it like 300, as every unknown 3xx code, and tell the operator of the server.'],
+      client: ['Treat it like 300, as with every unknown 3xx code, and tell the operator of the server.'],
       server: ['Find the part of your system that sends it, and correct it there.'],
     },
     example: {

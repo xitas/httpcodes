@@ -6,6 +6,9 @@ const { DEFAULT_PORT } = require('./tools/serve.js');
 const port = DEFAULT_PORT + 1; // Leaves "npm run serve" free to keep running.
 const url = `http://127.0.0.1:${port}/httpcodes/`;
 
+// These run on their own: the main paths in WebKit, and axe in Chromium.
+const SEPARATE = /(smoke|a11y)\.spec\.js$/;
+
 module.exports = defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
@@ -15,8 +18,10 @@ module.exports = defineConfig({
   // Saved files could hide a change. offline.spec.js allows the service worker.
   use: { baseURL: url, serviceWorkers: 'block', trace: 'retain-on-failure', actionTimeout: 10_000 },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'firefox', use: { browserName: 'firefox' } },
+    { name: 'chromium', testIgnore: SEPARATE, use: { browserName: 'chromium' } },
+    { name: 'firefox', testIgnore: SEPARATE, use: { browserName: 'firefox' } },
+    { name: 'webkit', testMatch: 'smoke.spec.js', use: { browserName: 'webkit' } },
+    { name: 'a11y', testMatch: 'a11y.spec.js', use: { browserName: 'chromium' } },
   ],
   webServer: { command: `node tools/serve.js ${port}`, url, reuseExistingServer: false },
 });
